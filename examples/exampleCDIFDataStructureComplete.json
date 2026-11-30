@@ -327,8 +327,7 @@
         "text/csv"
       ],
       "cdi:characterSet": "UTF-8",
-      "cdif:fileSize": 2.4,
-      "cdif:fileSizeUofM": "MB",
+      "schema:contentSize": "2.4 MB",
       "cdi:isDelimited": true,
       "cdi:delimiter": ",",
       "cdi:hasHeader": true,
@@ -602,8 +601,7 @@
               "text/csv"
             ],
             "cdi:characterSet": "UTF-8",
-            "cdif:fileSize": 0.5,
-            "cdif:fileSizeUofM": "MB",
+            "schema:contentSize": "0.5 MB",
             "cdi:isDelimited": true,
             "cdi:delimiter": ",",
             "cdi:hasHeader": true,
