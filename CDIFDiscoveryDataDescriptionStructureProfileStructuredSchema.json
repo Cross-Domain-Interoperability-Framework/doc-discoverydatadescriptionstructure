@@ -14,26 +14,44 @@
         "dcterms": {
           "const": "http://purl.org/dc/terms/"
         },
-        "spdx": {
-          "const": "http://spdx.org/rdf/terms#"
-        },
         "dcat": {
           "const": "http://www.w3.org/ns/dcat#"
         },
         "prov": {
           "const": "http://www.w3.org/ns/prov#"
         },
-        "geosparql": {
-          "const": "http://www.opengis.net/ont/geosparql#"
+        "spdx": {
+          "const": "http://spdx.org/rdf/terms#"
+        },
+        "skos": {
+          "const": "http://www.w3.org/2004/02/skos/core#"
+        },
+        "time": {
+          "const": "http://www.w3.org/2006/time#"
+        },
+        "xsd": {
+          "const": "http://www.w3.org/2001/XMLSchema#"
+        },
+        "rdf": {
+          "const": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+        },
+        "odrl": {
+          "const": "http://www.w3.org/ns/odrl/2/"
         },
         "dqv": {
           "const": "http://www.w3.org/ns/dqv#"
+        },
+        "geosparql": {
+          "const": "http://www.opengis.net/ont/geosparql#"
         },
         "cdi": {
           "const": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
         },
         "cdif": {
           "const": "https://w3id.org/cdif/"
+        },
+        "wd": {
+          "const": "https://www.wikidata.org/entity/"
         }
       },
       "required": [
@@ -727,32 +745,6 @@
                     "cdi:characterSet": {
                       "type": "string",
                       "description": "The character set used in the distribution (e.g., UTF-8, ASCII)."
-                    },
-                    "cdi:fingerprint": {
-                      "title": "Data Fingerprint",
-                      "description": "Integrity fingerprint (checksum/hash) of this distribution's bytes (DDI-CDI DataFingerprint).",
-                      "type": "object",
-                      "properties": {
-                        "cdi:value": {
-                          "type": "string",
-                          "description": "The fingerprint value (e.g., the hex digest). DataFingerprint.value."
-                        },
-                        "cdi:algorithmSpecification": {
-                          "type": "string",
-                          "description": "Identifier or name of the algorithm specification (e.g., SHA-256, MD5). DataFingerprint.algorithmSpecification."
-                        },
-                        "cdi:algorithmVersion": {
-                          "type": "string",
-                          "description": "Version of the fingerprint algorithm/specification. DataFingerprint.algorithmVersion."
-                        },
-                        "cdi:typeOfFingerprint": {
-                          "type": "string",
-                          "description": "The kind of fingerprint (e.g., checksum, hash, digest). DataFingerprint.typeOfFingerprint."
-                        }
-                      },
-                      "required": [
-                        "cdi:value"
-                      ]
                     }
                   }
                 }
@@ -3713,8 +3705,50 @@
                           "description": "JSON-LD context (an object) declaring the skos namespace prefix and any additional prefixes used in concept URIs.",
                           "type": "object",
                           "properties": {
+                            "schema": {
+                              "const": "http://schema.org/"
+                            },
+                            "dcterms": {
+                              "const": "http://purl.org/dc/terms/"
+                            },
+                            "dcat": {
+                              "const": "http://www.w3.org/ns/dcat#"
+                            },
+                            "prov": {
+                              "const": "http://www.w3.org/ns/prov#"
+                            },
+                            "spdx": {
+                              "const": "http://spdx.org/rdf/terms#"
+                            },
                             "skos": {
                               "const": "http://www.w3.org/2004/02/skos/core#"
+                            },
+                            "time": {
+                              "const": "http://www.w3.org/2006/time#"
+                            },
+                            "xsd": {
+                              "const": "http://www.w3.org/2001/XMLSchema#"
+                            },
+                            "rdf": {
+                              "const": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                            },
+                            "odrl": {
+                              "const": "http://www.w3.org/ns/odrl/2/"
+                            },
+                            "dqv": {
+                              "const": "http://www.w3.org/ns/dqv#"
+                            },
+                            "geosparql": {
+                              "const": "http://www.opengis.net/ont/geosparql#"
+                            },
+                            "cdi": {
+                              "const": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
+                            },
+                            "cdif": {
+                              "const": "https://w3id.org/cdif/"
+                            },
+                            "wd": {
+                              "const": "https://www.wikidata.org/entity/"
                             }
                           },
                           "required": [
@@ -3807,7 +3841,21 @@
                         },
                         "skos:prefLabel": {
                           "description": "Preferred lexical label for the concept scheme. Required. A single\nstring, a single language-tagged value, or an array of language-tagged\nvalues.\n\n**Uniqueness rule.** Each language should appear at most once in the\nset of prefLabel values. Two prefLabel values with duplicate `@language`\ntags are non-conformant. Consumers may reject or arbitrarily pick one.\n\n**Multilinguality.** For codelists intended for multilingual use,\nsupply an array of language-tagged values — one per supported locale.\nWhen a bare string is supplied (no `@language` tag), consumers treat\nit as untagged and MAY infer the language from the enclosing document's\n`@context` or from `schema:inLanguage` on the codelist itself.\n\n**Relationship to skos:altLabel.** Alternate labels (acronyms,\nspelling variants, obsolete names) go on `skos:altLabel`, NOT on\n`prefLabel`. A concept scheme has exactly one preferred label per\nlanguage.\n",
-                          "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "$ref": "#/$defs/LanguageTaggedValue"
+                            },
+                            {
+                              "type": "array",
+                              "minItems": 1,
+                              "items": {
+                                "$ref": "#/$defs/LanguageTaggedValue"
+                              }
+                            }
+                          ]
                         },
                         "skos:definition": {
                           "description": "Formal explanation of the meaning or purpose of this concept scheme.",
@@ -4179,8 +4227,50 @@
                           "description": "JSON-LD context (an object) declaring the skos namespace prefix and any additional prefixes used in concept URIs.",
                           "type": "object",
                           "properties": {
+                            "schema": {
+                              "const": "http://schema.org/"
+                            },
+                            "dcterms": {
+                              "const": "http://purl.org/dc/terms/"
+                            },
+                            "dcat": {
+                              "const": "http://www.w3.org/ns/dcat#"
+                            },
+                            "prov": {
+                              "const": "http://www.w3.org/ns/prov#"
+                            },
+                            "spdx": {
+                              "const": "http://spdx.org/rdf/terms#"
+                            },
                             "skos": {
                               "const": "http://www.w3.org/2004/02/skos/core#"
+                            },
+                            "time": {
+                              "const": "http://www.w3.org/2006/time#"
+                            },
+                            "xsd": {
+                              "const": "http://www.w3.org/2001/XMLSchema#"
+                            },
+                            "rdf": {
+                              "const": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                            },
+                            "odrl": {
+                              "const": "http://www.w3.org/ns/odrl/2/"
+                            },
+                            "dqv": {
+                              "const": "http://www.w3.org/ns/dqv#"
+                            },
+                            "geosparql": {
+                              "const": "http://www.opengis.net/ont/geosparql#"
+                            },
+                            "cdi": {
+                              "const": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
+                            },
+                            "cdif": {
+                              "const": "https://w3id.org/cdif/"
+                            },
+                            "wd": {
+                              "const": "https://www.wikidata.org/entity/"
                             }
                           },
                           "required": [
@@ -4273,7 +4363,21 @@
                         },
                         "skos:prefLabel": {
                           "description": "Preferred lexical label for the concept scheme. Required. A single\nstring, a single language-tagged value, or an array of language-tagged\nvalues.\n\n**Uniqueness rule.** Each language should appear at most once in the\nset of prefLabel values. Two prefLabel values with duplicate `@language`\ntags are non-conformant. Consumers may reject or arbitrarily pick one.\n\n**Multilinguality.** For codelists intended for multilingual use,\nsupply an array of language-tagged values — one per supported locale.\nWhen a bare string is supplied (no `@language` tag), consumers treat\nit as untagged and MAY infer the language from the enclosing document's\n`@context` or from `schema:inLanguage` on the codelist itself.\n\n**Relationship to skos:altLabel.** Alternate labels (acronyms,\nspelling variants, obsolete names) go on `skos:altLabel`, NOT on\n`prefLabel`. A concept scheme has exactly one preferred label per\nlanguage.\n",
-                          "type": "string"
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "$ref": "#/$defs/LanguageTaggedValue"
+                            },
+                            {
+                              "type": "array",
+                              "minItems": 1,
+                              "items": {
+                                "$ref": "#/$defs/LanguageTaggedValue"
+                              }
+                            }
+                          ]
                         },
                         "skos:definition": {
                           "description": "Formal explanation of the meaning or purpose of this concept scheme.",
@@ -5156,12 +5260,12 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/LanguageTaggedValue"
+                "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
               }
             }
           ]
@@ -5173,7 +5277,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5183,7 +5287,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5197,7 +5301,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5207,7 +5311,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5225,7 +5329,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5235,7 +5339,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5249,7 +5353,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5259,7 +5363,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5273,7 +5377,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5283,7 +5387,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5297,7 +5401,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5307,7 +5411,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5321,7 +5425,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5331,7 +5435,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5345,7 +5449,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5355,7 +5459,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5369,7 +5473,7 @@
               "type": "string"
             },
             {
-              "$ref": "#/$defs/LanguageTaggedValue"
+              "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
             },
             {
               "type": "array",
@@ -5379,7 +5483,7 @@
                     "type": "string"
                   },
                   {
-                    "$ref": "#/$defs/LanguageTaggedValue"
+                    "$ref": "#/$defs/SkosConcept_LanguageTaggedValue"
                   }
                 ]
               }
@@ -5921,6 +6025,26 @@
         "cdif:has_Statistics"
       ]
     },
+    "LanguageTaggedValue": {
+      "type": "object",
+      "description": "An RDF literal value with a language tag, serialized as a JSON-LD value object.",
+      "properties": {
+        "@value": {
+          "type": "string",
+          "description": "The text content."
+        },
+        "@language": {
+          "type": "string",
+          "description": "BCP 47 language tag (e.g. en, en-GB, zh-Hant-TW).",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        }
+      },
+      "required": [
+        "@value",
+        "@language"
+      ],
+      "additionalProperties": false
+    },
     "CdifCodelistConcept": {
       "description": "A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Because JSON-LD is an open-world implementation, any other skos properties may be included.",
       "type": "object",
@@ -5938,7 +6062,21 @@
         },
         "skos:prefLabel": {
           "description": "Preferred lexical label for this concept. A single string,\na single language-tagged value, or an array of language-tagged values.\nEach language should appear at most once.\n\n**Uniqueness rule.** Each language should appear at most once in the\nset of prefLabel values. Two prefLabel values with duplicate `@language`\ntags are non-conformant. Consumers may reject or arbitrarily pick one.\n\n**Relationship to skos:altLabel.** Alternate labels (acronyms,\nspelling variants, obsolete names) go on `skos:altLabel`, NOT on\n`prefLabel`. A concept has exactly one preferred label per language.\n",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/LanguageTaggedValue"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/LanguageTaggedValue"
+              }
+            }
+          ]
         },
         "skos:notation": {
           "description": "Classification code for this concept within a scheme.",
@@ -6574,7 +6712,7 @@
         "cdif:references_PrimaryKey"
       ]
     },
-    "LanguageTaggedValue": {
+    "SkosConcept_LanguageTaggedValue": {
       "type": "object",
       "description": "An RDF literal value with a language tag, serialized as a JSON-LD value object.",
       "properties": {
