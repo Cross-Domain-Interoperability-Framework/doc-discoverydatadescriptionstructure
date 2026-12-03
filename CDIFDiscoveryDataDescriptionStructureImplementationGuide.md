@@ -40,7 +40,9 @@
   - [cdif:StatisticsCollection](#cdifstatisticscollection)
   - [cdi:Statistics](#cdistatistics)
   - [cdi:CategoryStatistics](#cdicategorystatistics)
+  - [cdi:Category](#cdicategory)
   - [cdifConceptOrTerm](#cdifconceptorterm)
+  - [cdifConceptOrTermOrString](#cdifconceptortermorstring)
   - [Data types used for CDIF Core](#data-types-used-for-cdif-core)
   - [PropertyValue-(identifier)](#propertyvalue-identifier)
   - [Labeled Link](#labeled-link)
@@ -67,8 +69,8 @@
   - [cdi:DimensionalDataStructure](#cdidimensionaldatastructure)
   - [cdi:LongDataStructure](#cdilongdatastructure)
   - [cdi:WideDataStructure](#cdiwidedatastructure)
-  - [cdif:DimensionComponent](#cdifdimensioncomponent)
-  - [cdif:RepresentedVariable](#cdifrepresentedvariable)
+  - [cdi:DimensionComponent](#cdidimensioncomponent)
+  - [cdi:RepresentedVariable](#cdirepresentedvariable)
   - [CdifCodelistConcept](#cdifcodelistconcept)
   - [ForeignKey](#foreignkey)
   - [Identifier](#identifier)
@@ -116,6 +118,8 @@ A conforming catalog record declares all four profile identifiers on `dcterms:co
 }
 ```
 
+A record conforming to several profiles lists every profile IRI in `dcterms:conformsTo`.
+
 A record is validated against this composite, so it carries what each composed module requires. `schema:subjectOf` is required, and its `dcterms:conformsTo` must include `https://w3id.org/cdif/core/2.0` (from `cdifCore`), `https://w3id.org/cdif/discovery/2.0` (from `cdifDiscovery`) and `https://w3id.org/cdif/data_structure/2.0` (from `cdifDataStructure`, which also requires `schema:distribution`, with at least one distribution, WebAPI action result or archive part carrying `cdi:isStructuredBy`). `https://w3id.org/cdif/data_description/2.0` (from `cdifDataDescription`) is required when `schema:variableMeasured` is non-empty; `schema:variableMeasured` itself is required but may be an empty array. A record any of whose distributions lists `schema:hasPart` must also declare `https://w3id.org/cdif/manifest/2.0`.
 
 ## 3. The data-structure layer
@@ -130,7 +134,7 @@ A dataset that conforms to this profile describes how its variables are organize
    - **Measure** components hold the observed/measured values;
    - **Attribute** components qualify measures (e.g. units, status flags);
    - **Dimension** components index dimensional (cube) data.
-3. **Keys** — `cdif:hasPrimaryKey` (and foreign keys) declare the instance variables that uniquely identify, or reference, a record.
+3. **Keys** — `cdif:has_PrimaryKey` (and foreign keys) declare the instance variables that uniquely identify, or reference, a record.
 4. **`cdi:isStructuredBy`** on each `schema:distribution` item links the physical file to the Data Structure that describes it.
 
 Choose the data-structure flavour that matches the physical layout: `Wide` (one row per observation unit, one column per variable), `Long` (key–value rows), or `Dimensional` (a data cube indexed by dimensions).
@@ -213,6 +217,8 @@ Incorrect (SHACL will flag):
 [^ Back to TOC](#table-of-contents)
 
 Any property with a 1..\* or 0..\* cardinality has values that are always implemented as arrays. This makes client processing easier because tests for single or array values are not necessary. If a property is 'repeatable', then assume the implementation is an array (JSON list).
+
+The self-contained [Codelist](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist) and [Concept Scheme](https://github.com/Cross-Domain-Interoperability-Framework/profile-conceptscheme) modules are an exception: they follow SKOS practice, in which some properties accept either a single value or an array, and which form each property takes is set per property, as stated in each profile's implementation guide.
 
 ## Namespace prefixes and JSON validation.
 
@@ -529,7 +535,7 @@ The following table compared the properties and requirements for this schema.org
 
 ### Properties added in Data Description Profile
 
-### cdif:hasPrimaryKey
+### cdif:has_PrimaryKey
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** [cdif:Key](#cdifkey)
@@ -612,6 +618,16 @@ The following table compared the properties and requirements for this schema.org
 - **Description:** The character set used in the distribution file (e.g. `UTF-8`, `ASCII`, `ISO-8859-1`). Aids parsers in decoding the byte stream correctly.
 
 > **Note:** File size is recorded with the Core `schema:contentSize` property (a string, e.g. `'2.5 MB'` or a byte count) on the DataDownload distribution. The earlier `cdi:fileSize` / `cdi:fileSizeUofM` properties have been removed.
+
+A schema:DataDownload distribution should additionally be typed cdi:PhysicalDataSet or one of its subclasses, cdi:TabularTextDataSet or cdi:StructuredDataSet (not enforced by the JSON Schema). The two subclasses add the following.
+
+### cdi:TabularTextDataSet
+
+- A distribution whose @type also contains cdi:TabularTextDataSet is a delimited or fixed-width text file (CSV, TSV, fixed-width). It **requires** cdif:hasPhysicalMapping (per-field mappings are cdif:TextMapping), and exactly one of cdi:isDelimited / cdi:isFixedWidth must be present with the value true (if the other is present it must be false; the cdi:isDelimited default of true does not count, so a delimited file states `cdi:isDelimited: true`). Optional layout properties: cdi:arrayBase (integer, default 1), cdi:commentPrefix (string), cdi:delimiter (string), cdi:escapeCharacter (string), cdi:hasHeader (boolean, default true), cdi:headerIsCaseSensitive (boolean, default false), cdi:headerRowCount (integer, default 1), cdi:isDelimited (boolean), cdi:isFixedWidth (boolean), cdi:lineTerminator (array of string), cdi:nullSequence (string), cdi:quoteCharacter (string, default `"`), cdi:skipBlankRows (boolean, default false), cdi:skipDataColumns (integer, default 0), cdi:skipInitialSpace (boolean), cdi:skipRows (integer, default 0), cdi:tableDirection {Auto, Ltr, Rtl}, cdi:textDirection {Auto, Inherit, Ltr, Rtl}, cdi:treatConsecutiveDelimitersAsOne (boolean, default false), cdi:trim {Both, End, Neither, Start}.
+
+### cdi:StructuredDataSet
+
+- A distribution whose @type also contains cdi:StructuredDataSet is a structured (hierarchical) document such as XML or JSON. It may carry cdif:encoding, the character encoding / serialization of the document (e.g., utf-8, application/json; type: string). Its fields are located with cdif:LocatorMapping items in cdif:hasPhysicalMapping, or with index-based cdif:PhysicalMapping items.
 
 ## Web API
 
@@ -1169,7 +1185,7 @@ CHOICE. At least one of the following four is required
 ### **cdif:physicalDataType**
 
 - **Cardinality:** Optional, Repeatable
-- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string
+- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
 - **Description:** Identifier or name for the data type concept describing the physical representation of values for this variable.
 
 ### **cdif:role**
@@ -1187,7 +1203,7 @@ CHOICE. At least one of the following four is required
 ### **cdif:uses_Concept**
 
 - **Cardinality:** Optional, Repeatable
-- **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept)
+- **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept) ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
 - **Description:** The concept(s) this variable measures or represents. Narrower than `schema:propertyID`, which names the property a PropertyValue states. Not a link to a RepresentedVariable: to link the variable to a RepresentedVariable, use `cdif:isDefinedBy_RepresentedVariable`. Named `cdif:uses` until 2026-12-01.
 
 ### **cdif:isDescribedBy_StatisticsCollection**
@@ -1199,13 +1215,13 @@ CHOICE. At least one of the following four is required
 ### **cdif:function**
 
 - **Cardinality:** Optional, Repeatable
-- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string
+- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
 - **Description:** Immutable characteristic of the variable such as geographic designator, weight, temporal designation, etc. (InstanceVariable.function).
 
 ### **cdif:platformType**
 
 - **Cardinality:** Optional
-- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string
+- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
 - **Description:** The application or technical system context in which the variable has been realized -- typically a statistical processing package or processing environment (InstanceVariable.platformType).
 
 ### **cdif:source**
@@ -1223,7 +1239,7 @@ CHOICE. At least one of the following four is required
 ### **cdif:describedUnitOfMeasure**
 
 - **Cardinality:** Optional
-- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string
+- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or [object reference](#object-reference) ([cdifConceptOrTerm](#cdifconceptorterm); no plain string)
 - **Description:** The unit in which the data values are measured (kg, pound, euro), expressed as a value from a controlled system of entries (i.e., QDT). Supports the provision of an identifier for the entry in the authoritative source (a URI, etc.), and the specific vocabulary.
 
 ### **cdi:takesSentinelValuesFrom**
@@ -1271,7 +1287,7 @@ CHOICE. At least one of the following four is required
 ### **cdif:physicalDataType**
 
 - **Cardinality:** Optional
-- **Content:** string
+- **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept) ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
 - **Description:** Name of the physical data type for the field as it appears in the file (e.g., `float64`, `int32`, `string`, `dateTime`). Distinct from `cdi:hasIntendedDataType` on the InstanceVariable, which is the conceptual data type.
 
 ### **cdif:formats_InstanceVariable**
@@ -1341,14 +1357,14 @@ CHOICE. At least one of the following four is required
 
 ### **cdif:takesValuesFrom**
 
-- **Cardinality:** Optional
+- **Cardinality:** Choice-at least one of cdif:takesValuesFrom, cdif:recommendedDataType is required
 - **Content:** [cdif:EnumerationDomain](#cdifenumerationdomain) inline, or [object reference](#object-reference)
 - **Description:** Enumerated list of allowed substantive values. Use when the value set is a closed vocabulary; combine with `cdif:recommendedDataType` to additionally constrain the data type.
 
 ### **cdif:displayLabel**
 
 - **Cardinality:** Optional
-- **Content:** string
+- **Content:** array of string
 - **Description:** A human-readable display label for the object for use in user interfaces.
 
 ### **cdif:recommendedDataType**
@@ -1375,14 +1391,14 @@ CHOICE. At least one of the following four is required
 
 ### **cdif:takesValuesFrom**
 
-- **Cardinality:** Optional
+- **Cardinality:** Choice-at least one of cdif:takesValuesFrom, cdif:recommendedDataType is required
 - **Content:** [cdif:EnumerationDomain](#cdifenumerationdomain) inline, or [object reference](#object-reference)
 - **Description:** Enumerated list of sentinel codes (e.g., a SKOS concept scheme of missing-value codes).
 
 ### **cdif:displayLabel**
 
 - **Cardinality:** Optional
-- **Content:** string
+- **Content:** array of string
 - **Description:** A human-readable display label for the object for use in user interfaces.
 
 ### **cdif:recommendedDataType**
@@ -1407,7 +1423,7 @@ CHOICE. At least one of the following four is required
 - **Cardinality:** Optional
 - **Content:** string.uri
 
-### **cdif:identifier**
+### **schema:identifier**
 
 - **Cardinality:** Optional
 - **Content:** [Identifier](#propertyvalue-identifier)
@@ -1419,6 +1435,12 @@ CHOICE. At least one of the following four is required
 - **Content:** string
 - **Description:** Human-understandable name (linguistic signifier, word, phrase, or mnemonic) for the domain.
 
+### **schema:description**
+
+- **Cardinality:** Conditional — required if `cdif:references` is absent.
+- **Content:** string
+- **Description:** Prose statement of the values this domain admits, so that a domain naming no codelist still says what it enumerates.
+
 ### **cdif:references**
 
 - **Cardinality:** Conditional — required unless `schema:description` is present. A domain must state its values either by naming the codelist that defines them or in prose.
@@ -1429,7 +1451,7 @@ CHOICE. At least one of the following four is required
 
 [^ Back to TOC](#table-of-contents)
 
-- The CDIF profile of DDI-CDI PrimaryKey: an ordered set of `cdi:InstanceVariable` references that uniquely identify a data instance. Used as the value of [cdif:hasPrimaryKey](#cdifhasprimarykey) on the root Dataset. Each variable's position in the key is recorded with an explicit `cdi:ComponentPosition` wrapper carrying `cdi:indexes` (the variable) and `cdi:value` (the integer position), matching the canonical DDI-CDI PrimaryKey structure defined in `ddi-cdif-data-structure`.
+- The CDIF profile of DDI-CDI PrimaryKey: an ordered set of `cdi:InstanceVariable` references that uniquely identify a data instance. Used as the value of [cdif:has_PrimaryKey](#cdifhas_primarykey) on the root Dataset. Each variable's position in the key is recorded with an explicit `cdi:ComponentPosition` wrapper carrying `cdi:indexes` (the variable) and `cdi:value` (the integer position), matching the canonical DDI-CDI PrimaryKey structure defined in `ddi-cdif-data-structure`.
 
 ### **@type**
 
@@ -1471,19 +1493,19 @@ CHOICE. At least one of the following four is required
 
 - **Cardinality:** Required, Repeatable
 - **Content:** [cdi:Statistics](#cdistatistics) or [object reference](#object-reference)
-- **Description:** Statistics nodes carried by this collection (inline or `@id`-ref). `cdif:` namespaced and target-suffixed because the DDI-CDI `cdi:has` association is polymorphic.
+- **Description:** Array (at least one item) of `cdi:Statistics` bundles carried by this collection, each inline or an object reference (`@id`). `cdif:` namespaced and target-suffixed because the DDI-CDI `cdi:has` association is polymorphic.
 
 ### **cdi:hasWeight**
 
 - **Cardinality:** Optional
-- **Content:** [cdi:InstanceVariable](#cdiinstancevariable) or [object reference](#object-reference)
-- **Description:** The InstanceVariable whose values were used as weights when computing the statistics in this collection.
+- **Content:** [object reference](#object-reference) (`@id` only)
+- **Description:** The InstanceVariable whose values were used as weights when computing the statistics in this collection: a single object reference (`@id`) to a variable declared in `schema:variableMeasured`. An inline variable is not permitted.
 
 ### **cdif:indexedBy**
 
 - **Cardinality:** Optional, Repeatable
-- **Content:** [cdi:InstanceVariable](#cdiinstancevariable) or [object reference](#object-reference)
-- **Description:** CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) the contained Statistics index -- the collection-level coordinate space.
+- **Content:** [object reference](#object-reference) (`@id` only)
+- **Description:** CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) the contained Statistics index -- the collection-level coordinate space. Array (at least one item) of object references (`@id`) to InstanceVariables declared in `schema:variableMeasured`; inline variables are not permitted.
 
 ## cdi:Statistics
 
@@ -1512,26 +1534,26 @@ CHOICE. At least one of the following four is required
 ### **cdif:typeOfStatistic**
 
 - **Cardinality:** Optional
-- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string
+- **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept) ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
 - **Description:** Controlled-vocabulary entry naming the kind of statistic -- e.g. mean, median, count, sum, stdDev.
 
 ### **cdi:hasWeight**
 
 - **Cardinality:** Optional
-- **Content:** [cdi:InstanceVariable](#cdiinstancevariable) or [object reference](#object-reference)
-- **Description:** The InstanceVariable whose values were used as weights when computing the Statistic entries.
+- **Content:** [object reference](#object-reference) (`@id` only)
+- **Description:** The InstanceVariable whose values were used as weights when computing the Statistic entries: a single object reference (`@id`) to a variable declared in `schema:variableMeasured`. An inline variable is not permitted.
 
 ### **cdif:appliesTo**
 
 - **Cardinality:** Optional, Repeatable
-- **Content:** [cdi:InstanceVariable](#cdiinstancevariable) or [object reference](#object-reference)
-- **Description:** CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes -- the per-bundle "what these numbers describe" link.
+- **Content:** [object reference](#object-reference) (`@id` only)
+- **Description:** CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes -- the per-bundle "what these numbers describe" link. Value is an array (at least one item) of object references (`@id`) to InstanceVariables declared in `schema:variableMeasured`; inline variables are not permitted.
 
 ### **cdif:has_CategoryStatistics**
 
 - **Cardinality:** Optional, Repeatable
-- **Content:** [cdi:CategoryStatistics](#cdicategorystatistics)
-- **Description:** CategoryStatistics entries breaking this Statistics bundle down by Category. `cdif:` namespaced and target-suffixed because the DDI-CDI `cdi:has` association is polymorphic.
+- **Content:** inline [cdi:CategoryStatistics](#cdicategorystatistics)
+- **Description:** CategoryStatistics entries breaking this Statistics bundle down by Category. Each CategoryStatistics carries its own inline Statistic value objects in `cdi:statistic`; a Statistic value object has no identity, so it cannot be given as an object reference. `cdif:` namespaced and target-suffixed because the DDI-CDI `cdi:has` association is polymorphic.
 
 ## cdi:CategoryStatistics
 
@@ -1554,32 +1576,73 @@ CHOICE. At least one of the following four is required
 ### **cdi:for**
 
 - **Cardinality:** Required
-- **Content:** [skos:Concept](#skosconcept) or [object reference](#object-reference)
+- **Content:** inline [cdi:Category](#cdicategory) (cdif:name, cdif:descriptiveText, cdif:definition, cdif:displayLabel) or [object reference](#object-reference)
 - **Description:** The Category this CategoryStatistics is for (inline Category node or an `@id`-reference).
 
 ### **cdi:statistic**
 
 - **Cardinality:** Required, Repeatable
-- **Content:** Array of Statistic value objects
-- **Description:** The value of the identified type of statistic. May be repeated to provide unweighted or weighted values and different computation bases.
+- **Content:** Array of inline Statistic value objects
+- **Description:** The value of the identified type of statistic. May be repeated to provide unweighted or weighted values and different computation bases. A Statistic has no identity, so it cannot be given as an object reference.
 
 ### **cdif:typeOfStatistic**
 
 - **Cardinality:** Optional
-- **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string
+- **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept) ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
 - **Description:** Controlled-vocabulary entry naming the kind of statistic.
 
 ### **cdi:hasWeight**
 
 - **Cardinality:** Optional
-- **Content:** [cdi:InstanceVariable](#cdiinstancevariable) or [object reference](#object-reference)
-- **Description:** The InstanceVariable whose values were used as weights.
+- **Content:** [object reference](#object-reference) (`@id` only)
+- **Description:** The InstanceVariable whose values were used as weights: a single object reference (`@id`) to a variable declared in `schema:variableMeasured`. An inline variable is not permitted.
+
+## cdi:Category
+
+[^ Back to TOC](#table-of-contents)
+
+- A minimal Category shape used as the target of a CategoryStatistics' cdi:for. CDIF simplifies the DDI-CDI InternationalString / LabelForDisplay / ObjectName valued properties to plain strings in the cdif: namespace.
+
+### **@id**
+
+- **Cardinality:** Optional
+- **Content:** string
+- **Description:** Identifier for this Category.
+
+### **@type**
+
+- **Cardinality:** Optional
+- **Content:** array of string, MUST contain `cdi:Category`
+
+### **cdif:name**
+
+- **Cardinality:** Optional
+- **Content:** string or array of string
+- **Description:** Human-understandable name(s) of the category.
+
+### **cdif:descriptiveText**
+
+- **Cardinality:** Optional
+- **Content:** string
+- **Description:** Short natural-language account of the category.
+
+### **cdif:definition**
+
+- **Cardinality:** Optional
+- **Content:** string
+- **Description:** Natural-language definition of the category.
+
+### **cdif:displayLabel**
+
+- **Cardinality:** Optional
+- **Content:** array of string
+- **Description:** Human-readable display label(s).
 
 ## cdifConceptOrTerm
 
 [^ Back to TOC](#table-of-contents)
 
-- A SKOS Concept in JSON-LD form: a unit of thought within a concept scheme. Used throughout the CDIF Data Description profile as the value type for controlled-vocabulary references (data types, units, roles, value domains, etc.). 
+- A SKOS Concept in JSON-LD form: a unit of thought within a concept scheme. Used throughout the CDIF Data Description profile as the value type for controlled-vocabulary references (data types, units, roles, value domains, etc.). A plain string is not permitted. Used by cdif:describedUnitOfMeasure; properties that also accept a plain string use [cdifConceptOrTermOrString](#cdifconceptortermorstring).
 
 ### **@id**
 
@@ -1622,6 +1685,12 @@ CHOICE. At least one of the following four is required
 - **Cardinality:** Optional, Repeatable
 - **Content:** Inline [skos:Concept](#skosconcept) or [object reference](#object-reference)
 - **Description:** Hierarchical relations (broader/narrower) and associative relations (related) to other concepts.
+
+## cdifConceptOrTermOrString
+
+[^ Back to TOC](#table-of-contents)
+
+- a data type that can be a plain string or a [cdifConceptOrTerm](#cdifconceptorterm) (object reference, schema:DefinedTerm or skos:Concept). The plain string is for legacy or single-word labels not yet bound to a vocabulary. Used by cdif:uses_Concept, cdif:function, cdif:platformType, cdif:physicalDataType and cdif:typeOfStatistic.
 
 ## Data types used for CDIF Core
 
@@ -2085,10 +2154,10 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 - **Content:** array of one of: object, [object reference](#/$defs/CdifDataStructureComponent_id-reference)
 - **Description:** Reference to another variable in this dataset that this variable qualifies (provides additional context for; e.g. a measurement-channel attribute qualifying a measure variable).
 
-### cdif:identifier
+### schema:identifier
 
 - **Cardinality:** Optional
-- **Content:** [object reference](#/$defs/Identifier)
+- **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
 ### cdif:isDefinedBy_Variable
@@ -2116,7 +2185,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 ### cdi:has_DataStructureComponent
 
 - **Cardinality:** Optional
-- **Content:** array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdif:DimensionComponent**, **cdif:MeasureComponent**, or **cdif:AttributeComponent**
+- **Content:** array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdi:DimensionComponent**, **cdi:MeasureComponent**, or **cdi:AttributeComponent**
 - **Description:** a list of data structure component object that associate variable with their roles in the data structure
 
 ### cdif:has_PrimaryKey
@@ -2139,7 +2208,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 
 ### cdi:has_DataStructureComponent
 
-- array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdif:IdentifierComponent**, **cdif:VariableDescriptorComponent**, **cdif:VariableValueComponent**, or **cdif:AttributeComponent**
+- array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdi:IdentifierComponent**, **cdi:VariableDescriptorComponent**, **cdi:VariableValueComponent**, or **cdi:AttributeComponent**
 
 ### cdif:has_PrimaryKey
 
@@ -2161,7 +2230,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 
 ### cdi:has_DataStructureComponent
 
-- array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdif:IdentifierComponent**, **cdif:MeasureComponent**, or **cdif:AttributeComponent**
+- array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdi:IdentifierComponent**, **cdi:MeasureComponent**, or **cdi:AttributeComponent**
 
 ### cdif:has_PrimaryKey
 
@@ -2171,7 +2240,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 
 - specifies a variable with values that identify data records in a different dataset. value: cdif:ForeignKey or object reference to a cdif:ForeignKey. 
 
-## cdif:DimensionComponent
+## cdi:DimensionComponent
 
 [^ Back to TOC](#table-of-contents)
 
@@ -2180,7 +2249,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 ### @type
 
 - **Cardinality:** Required
-- **Content:** array of string, contains 'cdif:VariableValueComponent'
+- **Content:** array of string, contains 'cdi:DimensionComponent'
 
 ### @id
 
@@ -2194,7 +2263,19 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
 - **Description:** a link (object reference) to the variable that contains values for a data structure component
 
-## cdif:RepresentedVariable
+### schema:identifier
+
+- **Cardinality:** Optional
+- **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
+- **Description:** an external identifier for the defined data structure component
+
+### cdif:semantic
+
+- **Cardinality:** Optional
+- **Content:** array; each item is either a string IRI or a [cdifConceptOrTerm](#cdifconceptorterm)
+- **Description:** a concept, defined term, string, or link (object reference) that specifies the meaning of the data structure component.
+
+## cdi:RepresentedVariable
 
 [^ Back to TOC](#table-of-contents)
 
@@ -2226,13 +2307,13 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 ### cdi:takesSentinelValuesFrom
 
 - **Cardinality:** Optional
-- **Content:** array of one of: one of: —, —, [object reference](#/$defs/CdifRepresentedVariable_id-reference)
+- **Content:** array of inline [cdif:SentinelValueDomain](#cdifsentinelvaluedomain) or [object reference](#object-reference)s
 - **Description:** Sentinel (missing / not-applicable) value domain(s) for this variable. Added at the Data Description profile level; not present at the Discovery level; disallowed at the Data Structure level where the property lives on the RepresentedVariable.
 
 ### cdi:takesSubstantiveValuesFrom
 
 - **Cardinality:** Optional
-- **Content:** one of: one of: —, —, [object reference](#/$defs/CdifRepresentedVariable_id-reference)
+- **Content:** inline [cdif:SubstantiveValueDomain](#cdifsubstantivevaluedomain) or [object reference](#object-reference)
 - **Description:** Specifies the set of substantive values for this variable - the set of valid, meaningful values
 
 ### cdi:simpleUnitOfMeasure
@@ -2250,8 +2331,8 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 ### cdi:measures
 
 - **Cardinality:** Optional
-- **Content:** one of: object, [object reference](#/$defs/CdifRepresentedVariable_id-reference)
-- **Description:** a unitType object or link (object reference) that specifies the kind of thing that is the subject of the variable values
+- **Content:** inline `cdi:UnitType` or [object reference](#object-reference) to one
+- **Description:** the unit type (kind of objects of interest) the variable measures
 
 ### cdif:unitOfMeasureKind
 
@@ -2263,7 +2344,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 
 - **Cardinality:** Optional
 - **Content:** string
-- **Description:** Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. 'externalDefinition' can't be used if 'definition' is used.
+- **Description:** Natural language statement conveying the meaning of a concept, differentiating it from other concepts. Supports the use of multiple languages and structured text. May be given together with `cdif:externalDefinition`.
 
 ### cdif:displayLabel
 
@@ -2271,10 +2352,10 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 - **Content:** array of string
 - **Description:** A human-readable display label for the object for use in user interfaces.
 
-### cdif:identifier
+### schema:identifier
 
 - **Cardinality:** Optional
-- **Content:** [object reference](#/$defs/Identifier)
+- **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
 ### cdif:name
@@ -2375,29 +2456,29 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 
 [^ Back to TOC](#table-of-contents)
 
-- Properties for a schema.org identifier (schema:PropertyValue pattern). **Union-type policy:** In CDIF profile UML models an attribute typed as schema:Identifier / schema:PropertyValue is represented by a single attribute of that class type. The JSON Schema implementation permits the property value to be EITHER a plain string (interpreted as the bare identifier value) OR a full schema:PropertyValue object (with explicit @type, propertyID, value). Consumers should accept either form.
+- Properties for a schema.org identifier (schema:PropertyValue pattern). **Union-type policy:** In CDIF profile UML models an attribute typed as schema:Identifier / schema:PropertyValue is represented by a single attribute of that class type. The JSON Schema requires a `schema:PropertyValue` object with `@type` and at least one of `schema:value` or `schema:url`; a plain string is not accepted at the `schema:identifier` properties documented in this guide's Data Structure classes.
 
 ### @type
 
-- **Cardinality:** Optional
-- **Content:** 'schema:PropertyValue'
+- **Cardinality:** Required
+- **Content:** array of string, contains 'schema:PropertyValue'
 
 ### schema:propertyID
 
 - **Cardinality:** Optional
-- **Content:** string
+- **Content:** string, or [object reference](#object-reference) for a URI-shaped scheme identifier
 - **Description:** In this context for the schema:PropertyValue, this field is an identifier for the identifier schema, e.g. DOI, ARK. Get values from https://registry.identifiers.org/registry/ for interoperability
 
 ### schema:value
 
-- **Cardinality:** Optional
+- **Cardinality:** Choice: at least one of `schema:value`, `schema:url` is required
 - **Content:** string
 - **Description:** the identifier string. E.g. 10.5066/F7VX0DMQ
 
 ### schema:url
 
-- **Cardinality:** Optional
-- **Content:** string
+- **Cardinality:** Choice: at least one of `schema:value`, `schema:url` is required
+- **Content:** string (URI)
 - **Description:** web-resolveable string for the identifier; host name part is location of a resolver that will return some representation for the given identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ
 
 ## IdentifierComponent
@@ -2423,6 +2504,18 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
 - **Description:** a link (object reference) to the variable that contains values for a data structure component
 
+### schema:identifier
+
+- **Cardinality:** Optional
+- **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
+- **Description:** an external identifier for the defined data structure component
+
+### cdif:semantic
+
+- **Cardinality:** Optional
+- **Content:** array; each item is either a string IRI or a [cdifConceptOrTerm](#cdifconceptorterm)
+- **Description:** a concept, defined term, string, or link (object reference) that specifies the meaning of the data structure component.
+
 ## MeasureComponent
 
 [^ Back to TOC](#table-of-contents)
@@ -2446,10 +2539,10 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 - **Content:** array of string
 - **Description:** Human understandable name (linguistic signifier, word, phrase, or mnemonic). May follow ISO/IEC 11179-5 naming principles, and have context provided to specify usage.
 
-### cdif:identifier
+### schema:identifier
 
 - **Cardinality:** Optional
-- **Content:** [object reference](#/$defs/Identifier)
+- **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
 ### cdif:isDefinedBy_Variable
@@ -2468,7 +2561,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 
 [^ Back to TOC](#table-of-contents)
 
-- **There is no separate `cdif:PrimaryKey` class.** `cdif:has_PrimaryKey` on a data structure takes the same [cdif:Key](#cdifkey) that `cdif:hasPrimaryKey` takes at dataset level, so a structure-level key and a dataset-level key can be one node referenced from both. See [cdif:Key](#cdifkey) for the properties.
+- **There is no separate `cdif:PrimaryKey` class.** `cdif:has_PrimaryKey` on a data structure takes the same [cdif:Key](#cdifkey) that `cdif:has_PrimaryKey` takes at dataset level, so a structure-level key and a dataset-level key can be one node referenced from both. See [cdif:Key](#cdifkey) for the properties.
 - Note in particular that position is **explicit**, in `cdi:value` on a `cdi:ComponentPosition` wrapper. Earlier revisions of this guide described array order as the position and a `cdif:position` property on the item; neither was ever what the schema required.
 
 ## VariableDescriptorComponent
@@ -2500,10 +2593,10 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 - **Content:** [object reference](#/$defs/CdifDataStructureComponent_id-reference)
 - **Description:** link (object reference) to the variable that contains values for the descriptor.
 
-### cdif:identifier
+### schema:identifier
 
 - **Cardinality:** Optional
-- **Content:** [object reference](#/$defs/Identifier)
+- **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
 ### cdif:semantic
@@ -2521,7 +2614,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 ### @type
 
 - **Cardinality:** Required
-- **Content:** array of string, contains 'cdif:VariableValueComponent'
+- **Content:** array of string, contains 'cdi:VariableValueComponent'
 
 ### @id
 
@@ -2534,6 +2627,12 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 - **Cardinality:** Optional
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
 - **Description:** a link (object reference) to the variable that contains values for a data structure component
+
+### schema:identifier
+
+- **Cardinality:** Optional
+- **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
+- **Description:** an external identifier for the defined data structure component
 
 ### cdif:semantic
 
