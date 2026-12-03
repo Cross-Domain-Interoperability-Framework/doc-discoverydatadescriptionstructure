@@ -391,6 +391,14 @@
       ]
     },
     {
+      "@id": "xas:Fluorescence_Absorption_Coefficient_Variable",
+      "@type": [
+        "cdi:InstanceVariable",
+        "schema:PropertyValue"
+      ],
+      "schema:name": "Fluorescence absorption coefficient"
+    },
+    {
       "@id": "xas:Raw_Data_Variable",
       "@type": [
         "cdi:InstanceVariable",
@@ -407,11 +415,9 @@
         "schema:PropertyValue"
       ],
       "schema:name": "tscaler",
-      "cdif:uses": [
-        {
-          "@id": "xas:tscaler"
-        }
-      ],
+      "cdif:isDefinedBy_RepresentedVariable": {
+        "@id": "xas:tscaler_Variable"
+      },
       "@id": "xas:tscaler_IV"
     },
     {
@@ -420,11 +426,9 @@
         "schema:PropertyValue"
       ],
       "schema:name": "i1",
-      "cdif:uses": [
-        {
-          "@id": "xas:i1_Variable"
-        }
-      ],
+      "cdif:isDefinedBy_RepresentedVariable": {
+        "@id": "xas:i1_Variable"
+      },
       "@id": "xas:i1_IV"
     },
     {
@@ -433,11 +437,9 @@
         "schema:PropertyValue"
       ],
       "schema:name": "i2",
-      "cdif:uses": [
-        {
-          "@id": "xas:i2_Variable"
-        }
-      ],
+      "cdif:isDefinedBy_RepresentedVariable": {
+        "@id": "xas:i2_Variable"
+      },
       "@id": "xas:i2_IV"
     },
     {
@@ -446,11 +448,9 @@
         "schema:PropertyValue"
       ],
       "schema:name": "sum outputcounts",
-      "cdif:uses": [
-        {
-          "@id": "xas:sum_outputcounts"
-        }
-      ],
+      "cdif:isDefinedBy_RepresentedVariable": {
+        "@id": "xas:sum_outputcounts_Variable"
+      },
       "@id": "xas:sum_outputcounts_IV"
     },
     {
@@ -458,12 +458,21 @@
         "cdi:InstanceVariable",
         "schema:PropertyValue"
       ],
-      "schema:name": "outputcounts mcal",
-      "cdif:uses": [
-        {
-          "@id": "xas:outputcounts_mcal"
-        }
+      "schema:name": "sum fe ka",
+      "cdif:isDefinedBy_RepresentedVariable": {
+        "@id": "xas:sum_fe_ka_Variable"
+      },
+      "@id": "xas:sum_fe_ka_IV"
+    },
+    {
+      "@type": [
+        "cdi:InstanceVariable",
+        "schema:PropertyValue"
       ],
+      "schema:name": "outputcounts mcal",
+      "cdif:isDefinedBy_RepresentedVariable": {
+        "@id": "xas:outputcounts_mcal_Variable"
+      },
       "@id": "xas:outputcounts_mcal_IV"
     },
     {
@@ -472,11 +481,9 @@
         "schema:PropertyValue"
       ],
       "schema:name": "outputcounts mca2",
-      "cdif:uses": [
-        {
-          "@id": "xas:outputcounts_mca2"
-        }
-      ],
+      "cdif:isDefinedBy_RepresentedVariable": {
+        "@id": "xas:outputcounts_mca2_Variable"
+      },
       "@id": "xas:outputcounts_mca2_IV"
     }
   ],
