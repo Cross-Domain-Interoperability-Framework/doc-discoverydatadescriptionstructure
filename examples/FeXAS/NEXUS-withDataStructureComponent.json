@@ -344,7 +344,7 @@
         "Monochromator energy",
         "mono energy"
       ],
-      "cdif:uses": [
+      "cdif:uses_Concept": [
         {
           "@id": "xas:Monochromator_Energy"
         }
@@ -364,7 +364,7 @@
         "xas:Incident_Intensity"
       ],
       "schema:unitText": "counts",
-      "cdif:uses": [
+      "cdif:uses_Concept": [
         {
           "@id": "xas:Incident_Intensity"
         }
@@ -384,7 +384,7 @@
         "xas:Fluorescence_Intensity"
       ],
       "schema:unitText": "counts",
-      "cdif:uses": [
+      "cdif:uses_Concept": [
         {
           "@id": "xas:Fluorescence_Intensity"
         }

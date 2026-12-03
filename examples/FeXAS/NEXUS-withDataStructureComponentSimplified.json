@@ -411,7 +411,7 @@
         "schema:PropertyValue"
       ],
       "schema:name": "Incident Intensity",
-      "cdif:uses": [
+      "cdif:uses_Concept": [
         {
           "@id": "xas:Incident_Intensity"
         }
@@ -424,7 +424,7 @@
         "schema:PropertyValue"
       ],
       "schema:name": "Monochromator Energy",
-      "cdif:uses": [
+      "cdif:uses_Concept": [
         {
           "@id": "xas:Monochromator_Energy"
         }
