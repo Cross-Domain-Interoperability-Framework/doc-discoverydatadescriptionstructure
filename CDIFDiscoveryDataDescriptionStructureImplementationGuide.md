@@ -103,12 +103,15 @@ A conforming catalog record declares all four profile identifiers on `dcterms:co
 
 ```json
 "schema:subjectOf": {
-  "@type": ["schema:CreativeWork", "dcat:CatalogRecord"],
+  "@id": "https://example.org/metadata/record-1",
+  "@type": ["schema:Dataset"],
+  "schema:additionalType": [{"@id": "dcat:CatalogRecord"}],
+  "schema:about": {"@id": "https://example.org/dataset/1"},
   "dcterms:conformsTo": [
-    "https://w3id.org/cdif/core/2.0",
-    "https://w3id.org/cdif/discovery/2.0",
-    "https://w3id.org/cdif/data_description/2.0",
-    "https://w3id.org/cdif/data_structure/2.0"
+    {"@id": "https://w3id.org/cdif/core/2.0"},
+    {"@id": "https://w3id.org/cdif/discovery/2.0"},
+    {"@id": "https://w3id.org/cdif/data_description/2.0"},
+    {"@id": "https://w3id.org/cdif/data_structure/2.0"}
   ]
 }
 ```
@@ -231,33 +234,37 @@ Given this convention, when the metadata record is processed, the processor shou
 
 To address this issue, CDIF recommends that statements about the metadata record (the JSON object) as a distinct entity should be made using a separate identified node object. This node object is typed as a schema:Dataset, with additionalType [dcat:CatalogRecord](https://www.w3.org/TR/vocab-dcat-3/#Class:Catalog_Record) recognizing that the DCAT v3 specification uses that element to address this precise issue. This node MUST be embedded in the Dataset metadata using the subjectOf property, the approach used in the accompanying JSON schema and examples, and is linked back to the dataset object via the \'about\' [object reference](#object-reference). A free standing catalog record node linked to the dataset only by \'about\' is valid RDF, but fails the JSON Schema, which requires schema:subjectOf.
 
-Example instance with dcat catalog record content (mapped to schema.org properties):
+Example instance with dcat catalog record content (mapped to schema.org properties). Only the catalog record is complete here; a conforming record also carries what the composed modules require (see Conformance):
 
 ```json
 {
-  "@context": [
-    "https://schema.org",
-    {
-      "dcterms": "http://purl.org/dc/terms/",
-      "ex": "https://example.com/99152/"
-    }
-  ],
+  "@context": {
+    "schema": "http://schema.org/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "prov": "http://www.w3.org/ns/prov#",
+    "ex": "https://example.com/99152/"
+  },
   "@id": "ex:URIforNode1",
-  "@type": "appropriate schema.org type",
-  "identifier": "ex:URIforDescribedResource",
-  "name": "unique title for the resource",
-  "description": "Description of the resource",
-  "subjectOf": {
+  "@type": ["schema:Dataset"],
+  "schema:identifier": "ex:URIforDescribedResource",
+  "schema:name": "unique title for the resource",
+  "schema:description": "Description of the resource",
+  "schema:dateModified": "2017-05-23",
+  "schema:license": ["https://creativecommons.org/licenses/by/4.0/"],
+  "schema:url": "https://example.com/99152/landing-page",
+  "schema:subjectOf": {
     "@id": "ex:URIforNode2",
-    "@type": "Dataset",
-    "additionalType": "dcat:CatalogRecord",
-    "sdDatePublished": "2017-05-23",
-    "about": {"@id": "ex:URIforNode1"},
-    "description": "metadata about documentation for ex:URIforDescribedResource",
+    "@type": ["schema:Dataset"],
+    "schema:additionalType": [{ "@id": "dcat:CatalogRecord" }],
+    "schema:sdDatePublished": "2017-05-23",
+    "schema:about": { "@id": "ex:URIforNode1" },
+    "schema:description": "metadata about documentation for ex:URIforDescribedResource",
     "dcterms:conformsTo": [
-      {"@id": "https://w3id.org/cdif/core/2.0"},
-      {"@id": "https://w3id.org/cdif/discovery/2.0"},
-      {"@id": "https://w3id.org/cdif/data_description/2.0"}
+      { "@id": "https://w3id.org/cdif/core/2.0" },
+      { "@id": "https://w3id.org/cdif/discovery/2.0" },
+      { "@id": "https://w3id.org/cdif/data_description/2.0" },
+      { "@id": "https://w3id.org/cdif/data_structure/2.0" }
     ]
   }
 }
