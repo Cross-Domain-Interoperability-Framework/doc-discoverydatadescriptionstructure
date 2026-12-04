@@ -194,16 +194,11 @@ Is the correct syntax to implemenat an object reference. Throughout this documen
 
 [^ Back to TOC](#table-of-contents)
 
-Building on the object-reference convention above, CDIF profiles enforce a JSON-LD semantic-clarity rule for two schema.org properties whose values often name external concepts: `schema:propertyID` and `schema:additionalType`. If the value's lexical form matches a URI or CURIE (`scheme:localname`, e.g. `wd:Q3099911`, `dcat:CatalogRecord`, `https://orcid.org/0000-...`), it MUST be serialized as an IRI reference — `{"@id": "..."}` — not as a bare string literal. A URI-shape string serialized as a literal does not participate in RDF entailment as a resource reference, which defeats the interoperability the URI was intended to provide.
+Building on the object-reference convention above, CDIF profiles set a JSON-LD semantic-clarity rule for two schema.org properties whose values often name external concepts: `schema:propertyID` and `schema:additionalType`. If the value's lexical form matches a URI or CURIE (`scheme:localname`, e.g. `wd:Q3099911`, `dcat:CatalogRecord`, `https://orcid.org/0000-...`), it MUST be serialized as an IRI reference — `{"@id": "..."}` — not as a bare string literal. A URI-shape string serialized as a literal does not participate in RDF entailment as a resource reference, which defeats the interoperability the URI was intended to provide.
 
-Free-label strings (`"temperature"`, `"MaterialSample"`) remain valid as string values. `schema:DefinedTerm` objects (with or without an explicit `@type: schema:DefinedTerm`) also satisfy the rule.
+Free-label strings (`"temperature"`, `"MaterialSample"`) remain valid as string values. `schema:DefinedTerm` objects also satisfy the rule.
 
-The rule is enforced by two SHACL shapes in the aggregated `*Rules.shacl`:
-
-- `cdifd:PropertyIDUriShouldBeIRIShape` — targets objects of `schema:propertyID`.
-- `cdifd:AdditionalTypeUriShouldBeIRIShape` — targets objects of `schema:additionalType`.
-
-Both fire at `sh:Violation` severity when a URI-shape string literal appears; documents that fail either shape are not conformant.
+This profile's SHACL rules (`discoveryDataDescriptionStructureRules.shacl`) do not check this rule in general; that check ships with the manifest, provenance and XAS rules. The one case checked here is `cdifd:catalogRecordTypeLiteralShape`, which reports a `sh:Violation` when `schema:additionalType` carries the plain string `"dcat:CatalogRecord"`.
 
 Correct:
 
@@ -217,7 +212,7 @@ Correct:
 ]
 ```
 
-Incorrect (SHACL will flag):
+Incorrect (of these, this profile's SHACL flags only the `"dcat:CatalogRecord"` string):
 
 ```json
 "schema:additionalType": ["dcat:CatalogRecord"],
@@ -611,7 +606,7 @@ This profile applies to description of resources that can be described using the
 > |---|---|---|---|
 > | **Discovery** | `schema:PropertyValue` only | No | Lightweight: name, description, unit/code, propertyID, min/max. No CDIF additions. |
 > | **Data Description** | `schema:PropertyValue` + `cdi:InstanceVariable` | **Yes** | The InstanceVariable carries the value-domain links and all of the variable-level properties below. |
-> | **Data Structure** | `schema:PropertyValue` + `cdi:InstanceVariable` | **No** (disallowed at this level) | Value domains live on the `cdi:RepresentedVariable` inside the data structure's `cdi:DataStructureComponent`; the InstanceVariable links to it via `cdif:isDefinedBy_RepresentedVariable`. The DataStructure SHACL rules forbid duplicating the value-domain properties on the InstanceVariable when the linked RepresentedVariable already carries them. The properties `cdif:role`, `cdi:qualifies`, `cdi:hasIntendedDataType`, `cdi:describedUnitOfMeasure`, `cdif:simpleUnitOfMeasure` are likewise SHACL-disallowed on the InstanceVariable in Data Structure when defined on the RepresentedVariable (see CDIFDataStructureProfile/rules.shacl). |
+> | **Data Structure** | `schema:PropertyValue` + `cdi:InstanceVariable` | **No** (disallowed at this level) | Value domains live on the `cdi:RepresentedVariable` inside the data structure's `cdi:DataStructureComponent`; the InstanceVariable links to it via `cdif:isDefinedBy_RepresentedVariable`. Whenever an InstanceVariable sets `cdif:isDefinedBy_RepresentedVariable`, whatever the linked RepresentedVariable carries, the SHACL rules forbid (`sh:maxCount 0`) `cdi:takesSubstantiveValuesFrom`, `cdi:takesSentinelValuesFrom`, `cdif:hasIntendedDataType`, `cdif:describedUnitOfMeasure`, `cdif:unitOfMeasureKind`, `cdi:measures`, `cdif:externalDefinition`, `cdif:uses_Concept` and `cdif:definition` on the InstanceVariable (`cdifd:InstanceVariableRepresentedVariableExclusivityShape` in `discoveryDataDescriptionStructureRules.shacl`). `cdif:simpleUnitOfMeasure` is forbidden only when the linked RepresentedVariable carries one (`cdifd:NoDuplicateSimpleUnitOfMeasureShape`); `cdif:role` and `cdif:qualifies` are not restricted. |
 >
 > In practice this means: a Discovery-only consumer reads only the schema.org/PropertyValue shape; a Data Description consumer additionally interprets the `cdi:InstanceVariable` properties below; a Data Structure consumer interprets the InstanceVariable as a pointer (via `cdif:isDefinedBy_RepresentedVariable`) into a richer DDI-CDI structural description that lives alongside it.
 
@@ -1938,7 +1933,7 @@ The CDIF profile of DDI-CDI PrimaryKey: an ordered set of `cdi:InstanceVariable`
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include 'cdif:Key'|
-|`cdif:isComposedOf`|**Required**, Repeatable|Array of [cdi:ComponentPosition](#cdicomponentposition) wrappers|
+|`cdif:isComposedOf`|**Required**, Repeatable|Array of `cdi:ComponentPosition` wrappers|
 |`@id`|Optional|string.uri|
 
 ### **@type**
@@ -1956,7 +1951,7 @@ The CDIF profile of DDI-CDI PrimaryKey: an ordered set of `cdi:InstanceVariable`
 ### **cdif:isComposedOf**
 
 - **Cardinality:** Required, Repeatable
-- **Content:** Array of [cdi:ComponentPosition](#cdicomponentposition) wrappers
+- **Content:** Array of `cdi:ComponentPosition` wrappers
 - **Description:** Ordered list of `cdi:ComponentPosition` wrappers, one per key component. Each wrapper holds a `cdi:value` (the 1-based integer position, default `1`) for its position, and `cdi:indexes` (an `@id`-reference to the variable used at that position in the key -- an inline variable definition is **not** permitted)
 
 ## cdi:StatisticsCollection
@@ -2551,7 +2546,7 @@ a set of variables whose values uniquely identify a related record in another da
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of strings, contains 'cdif:ForeignKey'|
-|`cdif:isComposedOf`|**Required**, Repeatable|Array of [cdi:ComponentPosition](#cdicomponentposition) wrappers|
+|`cdif:isComposedOf`|**Required**, Repeatable|Array of `cdi:ComponentPosition` wrappers|
 |`cdif:references_PrimaryKey`|**Required**|object reference (id-reference)|
 |`@id`|Optional|string|
 
@@ -2569,7 +2564,7 @@ a set of variables whose values uniquely identify a related record in another da
 ### cdif:isComposedOf
 
 - **Cardinality:** Required, Repeatable
-- **Content:** Array of [cdi:ComponentPosition](#cdicomponentposition) wrappers
+- **Content:** Array of `cdi:ComponentPosition` wrappers
 - **Description:** Ordered list of `cdi:ComponentPosition` wrappers, one per key component. Each wrapper holds a `cdi:value` (the 1-based integer position, default `1`) for its position, and `cdi:indexes` (an `@id`-reference to the variable used at that position in the key -- an inline variable definition is **not** permitted)
 
 ### cdif:references_PrimaryKey
@@ -3097,8 +3092,8 @@ A SKOS Concept in JSON-LD form: a unit of thought within a concept scheme. Used 
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include 'skos:Concept'|
-|`skos:prefLabel`|**Required**|string, [LanguageTaggedValue](#languagetaggedvalue), or array|
-|`skos:definition` / `skos:note`|Required (skos:definition); Optional (skos:note)|string, [LanguageTaggedValue](#languagetaggedvalue), or array|
+|`skos:prefLabel`|**Required**|string, `LanguageTaggedValue`, or array|
+|`skos:definition` / `skos:note`|Required (skos:definition); Optional (skos:note)|string, `LanguageTaggedValue`, or array|
 |`skos:inScheme` / `skos:topConceptOf`|Required, Repeatable (skos:inScheme); Optional, Repeatable (skos:topConceptOf)|[object reference](#object-reference)|
 |`@id`|Optional|string.uri|
 |`skos:notation`|Optional|string|
@@ -3119,7 +3114,7 @@ A SKOS Concept in JSON-LD form: a unit of thought within a concept scheme. Used 
 ### **skos:prefLabel**
 
 - **Cardinality:** Required
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array
+- **Content:** string, `LanguageTaggedValue`, or array
 - **Description:** Preferred lexical label for this concept. A single string, a single language-tagged value, or an array of language-tagged values. Each language should appear at most once.
 
 ### **skos:notation**
@@ -3131,7 +3126,7 @@ A SKOS Concept in JSON-LD form: a unit of thought within a concept scheme. Used 
 ### **skos:definition** / **skos:note**
 
 - **Cardinality:** Required (skos:definition); Optional (skos:note)
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array
+- **Content:** string, `LanguageTaggedValue`, or array
 - **Description:** Documentary notes. `skos:definition` is a formal explanation of meaning; `scopeNote` clarifies intended use; `note` is general commentary; `example` illustrates usage. Additional `skos:historyNote`, `skos:changeNote`, and `skos:editorialNote` are also supported with the same content options.
 
 ### **skos:inScheme** / **skos:topConceptOf**
