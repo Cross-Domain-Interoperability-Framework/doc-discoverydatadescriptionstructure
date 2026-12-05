@@ -7,7 +7,7 @@
   - [3. The data-structure layer](#3-the-data-structure-layer)
   - [4. Validation](#4-validation)
   - [5. Examples](#5-examples)
-  - [6. Provenance of the artifacts](#6-provenance-of-the-artifacts)
+  - [6. Provenance of the artefacts](#6-provenance-of-the-artefacts)
 - [Notes on schema.org implementation](#notes-on-schemaorg-implementation)
   - [JSON-LD \@type](#json-ld-type)
   - [Object reference](#object-reference)
@@ -95,7 +95,7 @@ This profile composes the published profile modules: [profile-core](https://gith
 
 [^ Back to TOC](#table-of-contents)
 
-A conforming catalog record declares all four profile identifiers on `dcterms:conformsTo`:
+A conforming catalogue record declares all four profile identifiers on `dcterms:conformsTo`:
 
 ```json
 "schema:subjectOf": {
@@ -155,7 +155,7 @@ python FrameAndValidate.py examples/exampleCDIFDataStructureComplete.json --vali
 - `examples/exampleCDIFDataStructureMinimal.json` — the smallest conforming record.
 - `examples/exampleCDIFDataStructureComplete.json` — a fully populated record exercising components, keys, value domains, and statistics.
 
-## 6. Provenance of the artifacts
+## 6. Provenance of the artefacts
 
 [^ Back to TOC](#table-of-contents)
 
@@ -174,7 +174,7 @@ Source profile directory: `_sources/profiles/cdifCompositeProfile/DiscoveryDataD
 
 [^ Back to TOC](#table-of-contents)
 
-JSON-LD every graph node has a \@type property that specifies the rdf:type for the node. This type has implications for the properties expected to be found in the content of the node, and should convey the intention of the kind of thing the node is intended to represent. In the CDIF JSON-LD implementation, most of the \@types are taken from the schema.org vocabulary, but there are a few exceptions for content items that do not map to the schema.org vocabulary. The \@type is always serialized as an array \[JSON list\] to allow for extensions that add additional typing.
+JSON-LD every graph node has a \@type property that specifies the rdf:type for the node. This type has implications for the properties expected to be found in the content of the node, and should convey the intention of the kind of thing the node is intended to represent. In the CDIF JSON-LD implementation, most of the \@types are taken from the schema.org vocabulary, but there are a few exceptions for content items that do not map to the schema.org vocabulary. The \@type is always serialised as an array \[JSON list\] to allow for extensions that add additional typing.
 
 ## Object reference
 
@@ -188,13 +188,13 @@ Does not create a link. Object references are implemented in JSON-LD as object t
 
 *\"schema:funder\": { \"@id\": \"https://ror.org/021nxhr62\" }*
 
-Is the correct syntax to implemenat an object reference. Throughout this document, if \'object reference\' is included as a value type for a property, be aware that instance documents might simply have this kind of object as the property value.
+Is the correct syntax to implement an object reference. Throughout this document, if \'object reference\' is included as a value type for a property, be aware that instance documents might simply have this kind of object as the property value.
 
 ## URI-shape values in `propertyID` and `additionalType`
 
 [^ Back to TOC](#table-of-contents)
 
-Building on the object-reference convention above, CDIF profiles set a JSON-LD semantic-clarity rule for two schema.org properties whose values often name external concepts: `schema:propertyID` and `schema:additionalType`. If the value's lexical form matches a URI or CURIE (`scheme:localname`, e.g. `wd:Q3099911`, `dcat:CatalogRecord`, `https://orcid.org/0000-...`), it MUST be serialized as an IRI reference — `{"@id": "..."}` — not as a bare string literal. A URI-shape string serialized as a literal does not participate in RDF entailment as a resource reference, which defeats the interoperability the URI was intended to provide.
+Building on the object-reference convention above, CDIF profiles set a JSON-LD semantic-clarity rule for two schema.org properties whose values often name external concepts: `schema:propertyID` and `schema:additionalType`. If the value's lexical form matches a URI or CURIE (`scheme:localname`, e.g. `wd:Q3099911`, `dcat:CatalogRecord`, `https://orcid.org/0000-...`), it MUST be serialised as an IRI reference — `{"@id": "..."}` — not as a bare string literal. A URI-shape string serialised as a literal does not participate in RDF entailment as a resource reference, which defeats the interoperability the URI was intended to provide.
 
 Free-label strings (`"temperature"`, `"MaterialSample"`) remain valid as string values. `schema:DefinedTerm` objects also satisfy the rule.
 
@@ -237,17 +237,17 @@ Namespace prefixes are explicitly used in the example documents so that the JSON
 
 [^ Back to TOC](#table-of-contents)
 
-In a harvesting/federated catalog system some metadata about the metadata is useful to keep track of where metadata came from, what format/profile it uses (harvesters need this to process), and update dates. Unambiguous expression of this information requires making statements about a metadata record distinct from the thing in the world that the metadata describes. In an RDF framework, this requires a distinct identifier for the metadata record object that will serve as the subject for these triples.
+In a harvesting/federated catalogue system some metadata about the metadata is useful to keep track of where metadata came from, what format/profile it uses (harvesters need this to process), and update dates. Unambiguous expression of this information requires making statements about a metadata record distinct from the thing in the world that the metadata describes. In an RDF framework, this requires a distinct identifier for the metadata record object that will serve as the subject for these triples.
 
-In the RDF serialization, [Schema.org](http://schema.org/) metadata records are [JSON-LD node objects](https://www.w3.org/TR/json-ld/#node-objects), and include an \"@id\" keyword with a value that identifies the node, analogous to a primary key in a relational database. This identifier can be interpreted to represent a thing in the world that the metadata record (the \'node\') is about, or to represent the metadata record (a JSON object) itself.
+In the RDF serialisation, [Schema.org](http://schema.org/) metadata records are [JSON-LD node objects](https://www.w3.org/TR/json-ld/#node-objects), and include an \"@id\" keyword with a value that identifies the node, analogous to a primary key in a relational database. This identifier can be interpreted to represent a thing in the world that the metadata record (the \'node\') is about, or to represent the metadata record (a JSON object) itself.
 
 To avoid this ambiguity, CDIF adopts the convention that the [schema.org](http://schema.org/) identifier property is used to identify a thing in the world that is the subject of the JSON-LD node. The identified thing might be physical, imaginary, abstract, or a digital object. The JSON-LD \@id property identifies a node in a graph, which is an abstract object. As a URI the \@id URI is expected to dereference to produce a JSON-LD object containing the properties that are attached to the graph node.
 
 Given this convention, when the metadata record is processed, the processor should use the schema:identifier as subject of triples about the subject of the metadata record to avoid ambiguity. In addition, this convention would suggest that if a schema:identifier property is present, the \@id property should be interpreted to identify the JSON object that is the representation of the node in the knowledge graph. In practice JSON-LD processors use the \@id as the subject of triples generated from a JSON-LD object. A \'purist\' approach would require a level of indirection to assert that the \@id is about the thing identified by the schema:identifier. JSON-LD processors don\'t do this, so standard practice is to make the \@id the identifier for the described resource, requiring understanding that it identifies two things---the rdf object at that graph node, and the thing in the world described by the content of that node. This has worked for the most part because metadata providers have been quite lax in providing information about the provenance of the metadata node, and in particular the conformance criteria that were followed in generating the content of that node.
 
-To address this issue, CDIF recommends that statements about the metadata record (the JSON object) as a distinct entity should be made using a separate identified node object. This node object is typed as a schema:Dataset, with additionalType [dcat:CatalogRecord](https://www.w3.org/TR/vocab-dcat-3/#Class:Catalog_Record) recognizing that the DCAT v3 specification uses that element to address this precise issue. This node MUST be embedded in the Dataset metadata using the subjectOf property, the approach used in the accompanying JSON schema and examples, and is linked back to the dataset object via the \'about\' [object reference](#object-reference). A free standing catalog record node linked to the dataset only by \'about\' is valid RDF, but fails the JSON Schema, which requires schema:subjectOf.
+To address this issue, CDIF recommends that statements about the metadata record (the JSON object) as a distinct entity should be made using a separate identified node object. This node object is typed as a schema:Dataset, with additionalType [dcat:CatalogRecord](https://www.w3.org/TR/vocab-dcat-3/#Class:Catalog_Record) recognising that the DCAT v3 specification uses that element to address this precise issue. This node MUST be embedded in the Dataset metadata using the subjectOf property, the approach used in the accompanying JSON schema and examples, and is linked back to the dataset object via the \'about\' [object reference](#object-reference). A free standing catalogue record node linked to the dataset only by \'about\' is valid RDF, but fails the JSON Schema, which requires schema:subjectOf.
 
-Example instance with dcat catalog record content (mapped to schema.org properties). Only the catalog record is complete here; a conforming record also carries what the composed modules require (see Conformance):
+Example instance with dcat catalogue record content (mapped to schema.org properties). Only the catalogue record is complete here; a conforming record also carries what the composed modules require (see Conformance):
 
 ```json
 {
@@ -341,10 +341,10 @@ This document specification defines, or constrains, the following classes. The D
 |[Web API](#web-api)|`schema:WebAPI`|Access to the resource through a web service endpoint. A value of `distribution`.|
 |[Action](#action)|`schema:Action` or a subtype|An operation offered by a Web API. A value of its `potentialAction`.|
 |[Person](#person)|`schema:Person`|A person acting as an agent.|
-|[Organization](#organization)|`schema:Organization`|An organization acting as an agent, or a person's affiliation.|
+|[Organization](#organization)|`schema:Organization`|An organisation acting as an agent, or a person's affiliation.|
 |[MonetaryGrant](#monetarygrant)|`schema:MonetaryGrant`|A source of funding for the described resource. A value of `funding`.|
 |[Dataset/dcat:CatalogRecord](#datasetdcatcatalogrecord)|`schema:Dataset` (additionalType `dcat:CatalogRecord`)|The metadata record itself, as distinct from the resource it describes. The value of `subjectOf`.|
-|[DataCatalog](#datacatalog)|`schema:DataCatalog`|The catalog the metadata record comes from. The value of the catalog record's `includedInDataCatalog`.|
+|[DataCatalog](#datacatalog)|`schema:DataCatalog`|The catalogue the metadata record comes from. The value of the catalogue record's `includedInDataCatalog`.|
 |[PropertyValue-(variableMeasured)](#propertyvalue-variablemeasured)|`schema:PropertyValue` or `schema:PropertyValueSpecification`|The schema.org base shape of a `variableMeasured` item.|
 |[Place](#place)|`schema:Place`|A named or geolocated place. The value of `spatialCoverage`.|
 |[GeoCoordinates](#geocoordinates)|`schema:GeoCoordinates`|A point location. A value of a Place's `geo`.|
@@ -356,7 +356,7 @@ This document specification defines, or constrains, the following classes. The D
 |[dqv:QualityMeasurement](#dqvqualitymeasurement)|`dqv:QualityMeasurement`|A quality measurement reported to assess the resource. A value of `dqv:hasQualityMeasurement`.|
 |[PropertyValueSpecification](#propertyvaluespecification)|`schema:PropertyValueSpecification`|A parameter in an Action's URL template. A value of `query-input`.|
 |[cdi:InstanceVariable](#cdiinstancevariable)|`cdi:InstanceVariable` (with `schema:PropertyValue` or `schema:PropertyValueSpecification`)|A variable of the dataset. Each `variableMeasured` item.|
-|[CdifPhysicalMapping](#cdifphysicalmapping)|`cdif:TextMapping`, `cdif:LocatorMapping` or `cdif:PhysicalMapping`|The physical realization of one field of a distribution. An item of `cdif:hasPhysicalMapping`.|
+|[CdifPhysicalMapping](#cdifphysicalmapping)|`cdif:TextMapping`, `cdif:LocatorMapping` or `cdif:PhysicalMapping`|The physical realisation of one field of a distribution. An item of `cdif:hasPhysicalMapping`.|
 |[cdif:SubstantiveValueDomain](#cdifsubstantivevaluedomain)|`cdif:SubstantiveValueDomain`|The valid, meaningful values of a variable. The value of `cdi:takesSubstantiveValuesFrom`.|
 |[cdif:SentinelValueDomain](#cdifsentinelvaluedomain)|`cdif:SentinelValueDomain`|The missing / not-applicable codes of a variable. A value of `cdi:takesSentinelValuesFrom`.|
 |[cdif:EnumerationDomain](#cdifenumerationdomain)|`cdif:EnumerationDomain`|An enumerated value domain. The value of a value domain's `cdif:takesValuesFrom`.|
@@ -395,7 +395,7 @@ This profile applies to description of resources that can be described using the
 |`schema:dateModified`|**Required**|string, ISO 8601 format|
 |`schema:subjectOf`|**Required**|[Dataset/dcat:CatalogRecord](#datasetdcatcatalogrecord)|
 |`schema:variableMeasured`|**Required**, Repeatable|[PropertyValue-(variableMeasured)](#propertyvalue-variablemeasured) extended as [cdi:InstanceVariable](#cdiinstancevariable)|
-|`schema:conditionsOfAccess`|Required if no license, Repeatable|string, [object reference](#object-reference), or [LabeledLink](#labeled-link)|
+|`schema:conditionsOfAccess`|Required if no licence, Repeatable|string, [object reference](#object-reference), or [LabeledLink](#labeled-link)|
 |`schema:license`|Required if no conditionsOfAccess, Repeatable|string, [object reference](#object-reference), or [LabeledLink](#labeled-link)|
 |`schema:url`|Required if no distribution|string.uri|
 |`schema:distribution`|Required if no url, Repeatable|[DataDownload](#data-download) or [WebAPI](#web-api)|
@@ -440,13 +440,13 @@ This profile applies to description of resources that can be described using the
 
 - **Cardinality:** Required
 - **Content:** string
-- **Description:** A descriptive name of a dataset (e.g., \'Snow depth in Northern Hemisphere\'). The name should uniquely identify the described resource for human use, in the scope of the metadata catalog containing this metadata record. Schema.org property, in namepace \'http://schema.org/\'.
+- **Description:** A descriptive name of a dataset (e.g., \'Snow depth in Northern Hemisphere\'). The name should uniquely identify the described resource for human use, in the scope of the metadata catalogue containing this metadata record. Schema.org property, in namespace \'http://schema.org/\'.
 
 ### schema:identifier
 
 - **Cardinality:** Required
 - **Content:** string.uri or [PropertyValue-(identifier)](#propertyvalue-identifier)
-- **Description:** The primary identifier for the described resource; other identifiers should be listed in the sameAs field. CDIF recommends that if the identifier is a resolvable URI, use the string option; if the identifier is a string that is not a resolvable URI, use the schema:PropertyValue class to provide context for interpreting the identifier. Schema.org property, in namepace \'http://schema.org/\'.
+- **Description:** The primary identifier for the described resource; other identifiers should be listed in the sameAs field. CDIF recommends that if the identifier is a resolvable URI, use the string option; if the identifier is a string that is not a resolvable URI, use the schema:PropertyValue class to provide context for interpreting the identifier. Schema.org property, in namespace \'http://schema.org/\'.
 
 ### schema:dateModified
 
@@ -458,7 +458,7 @@ This profile applies to description of resources that can be described using the
 
 ### schema:conditionsOfAccess
 
-- **Cardinality:** Required if no license, Repeatable
+- **Cardinality:** Required if no licence, Repeatable
 - **Content:** string, [object reference](#object-reference), or [LabeledLink](#labeled-link)
 - **Description:** Text statement of conditions for use and access; if an online resource documents the restrictions or a URI is used to identify the conditions, recommend using the LabeledLink option, implemented as schema:CreativeWork, to provide a label (name) and an identifier (URI or URL).
 
@@ -466,7 +466,7 @@ This profile applies to description of resources that can be described using the
 
 - **Cardinality:** Required if no conditionsOfAccess, Repeatable
 - **Content:** string, [object reference](#object-reference), or [LabeledLink](#labeled-link)
-- **Description:** Legal statement of conditions for use and access; recommend using the [LabeledLink](#labeled-link) option, implemented by schema:CreativeWork to provide a label (name) for the license, and an identifier. Sources of license identifiers: https://opensource.org/licenses/, https://creativecommons.org/about/cclicenses/, https://spdx.org/licenses/, http://cor.esipfed.org/ont/earthcube/swl. If only a string is provided, it should be recognizable name for the license. If resolvable URI is available, use the object reference.
+- **Description:** Legal statement of conditions for use and access; recommend using the [LabeledLink](#labeled-link) option, implemented by schema:CreativeWork to provide a label (name) for the licence, and an identifier. Sources of licence identifiers: https://opensource.org/licenses/, https://creativecommons.org/about/cclicenses/, https://spdx.org/licenses/, http://cor.esipfed.org/ont/earthcube/swl. If only a string is provided, it should be recognisable name for the licence. If resolvable URI is available, use the object reference.
 
 - **CHOICE at least one of two options:**
 
@@ -542,19 +542,19 @@ This profile applies to description of resources that can be described using the
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term) or skos:Concept
-- **Description:** Keywords are an array of strings, an array of schema:DefinedTerms, or some combination of these. If you have information about a controlled vocabulary from which keywords come from, use schema:DefinedTerm to descibe that keyword. This allowed variability complicates parsing the metadata record; recommend using DefinedTerm for all keywords if any of them are from a known vocabulary, otherwise an array of strings.
+- **Description:** Keywords are an array of strings, an array of schema:DefinedTerms, or some combination of these. If you have information about a controlled vocabulary from which keywords come from, use schema:DefinedTerm to describe that keyword. This allowed variability complicates parsing the metadata record; recommend using DefinedTerm for all keywords if any of them are from a known vocabulary, otherwise an array of strings.
 
 ### schema:creator
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** List of [object reference](#object-reference), [Person](#person), or [Organization](#organization)
-- **Description:** Author or orginator of intellectual content of dataset. Use the JSON-LD \@list construct to preserve author order. Use contributor with the Role property to specify other roles related to creation or stewardship of the resource.
+- **Description:** Author or originator of intellectual content of dataset. Use the JSON-LD \@list construct to preserve author order. Use contributor with the Role property to specify other roles related to creation or stewardship of the resource.
 
 ### schema:contributor
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** [object reference](#object-reference), [Person](#person), [Organization](#organization), or [Contributor](#contributor) (`schema:Role`)
-- **Description:** Other parties who played a role in production of dataset. When the contributor's role can be stated, use a [Contributor](#contributor) `schema:Role`: it names the role in `schema:roleName` and holds the person or organization in its own `schema:contributor`. Give a bare Person, Organization or object reference only when no role is known.
+- **Description:** Other parties who played a role in production of dataset. When the contributor's role can be stated, use a [Contributor](#contributor) `schema:Role`: it names the role in `schema:roleName` and holds the person or organisation in its own `schema:contributor`. Give a bare Person, Organization or object reference only when no role is known.
 
 ```json
 "schema:contributor": [
@@ -639,13 +639,13 @@ This profile applies to description of resources that can be described using the
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** [Place](#place)
-- **Description:** specifies the spatial extent to which the resource content is relevant. Can be expressed with a simple text place name, a place name from an identified gazetteer (using schema: [DefinedTerm](#defined-term)), a point location, a bounding box (.e.g. for a map extent), a line (e.g. a ship track or foot traverse), or a general geometry. Registered place names from a gazetteer or a simple bounding box are widely recognized and indexed approaches used by spatially aware metadata aggregators.
+- **Description:** specifies the spatial extent to which the resource content is relevant. Can be expressed with a simple text place name, a place name from an identified gazetteer (using schema: [DefinedTerm](#defined-term)), a point location, a bounding box (.e.g. for a map extent), a line (e.g. a ship track or foot traverse), or a general geometry. Registered place names from a gazetteer or a simple bounding box are widely recognised and indexed approaches used by spatially aware metadata aggregators.
 
 ### schema:temporalCoverage
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** string (ISO 8601) or [time:ProperInterval](#timeproper-interval)
-- **Description:** The time interval during which data was collected or observations were made; or a time period that an activity or collection is linked to intellectually or thematically (for example, 1997 to 1998; the 18th century) (see https://documentation.ardc.edu.au/display/DOC/Temporal+coverage). For documentation of Earth Science, Paleobiology or Paleontology datasets, we are interested in the second case\-- the time period that data are linked to thematically. NOTE---the implementation of temporal intervals uses OWL Time, so the context must include \"time\": [http://www.w3.org/2006/time#](http://www.w3.org/2006/time). A string is an ISO 8601 calendar date, dateTime, or time interval with calendar date bounds (e.g. '2018-01-22/2018-03-01'). Use a time:ProperInterval for an interval bounded by named eras or numeric ages, or for a calendar-date interval that needs a description.
+- **Description:** The time interval during which data was collected or observations were made; or a time period that an activity or collection is linked to intellectually or thematically (for example, 1997 to 1998; the 18th century) (see https://documentation.ardc.edu.au/display/DOC/Temporal+coverage). For documentation of Earth Science, Palaeobiology or Palaeontology datasets, we are interested in the second case\-- the time period that data are linked to thematically. NOTE---the implementation of temporal intervals uses OWL Time, so the context must include \"time\": [http://www.w3.org/2006/time#](http://www.w3.org/2006/time). A string is an ISO 8601 calendar date, dateTime, or time interval with calendar date bounds (e.g. '2018-01-22/2018-03-01'). Use a time:ProperInterval for an interval bounded by named eras or numeric ages, or for a calendar-date interval that needs a description.
 
 ### dqv:hasQualityMeasurement
 
@@ -673,7 +673,7 @@ This profile applies to description of resources that can be described using the
 
 [^ Back to TOC](#table-of-contents)
 
-file-based access to a resource via URL; the DataDownload object provides a link to get the resource content, along with information about the serialization format and conventions used.
+file-based access to a resource via URL; the DataDownload object provides a link to get the resource content, along with information about the serialisation format and conventions used.
 
 |property|cardinality|content|
 |-|-|-|
@@ -741,7 +741,7 @@ file-based access to a resource via URL; the DataDownload object provides a link
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** [object reference](#object-reference), [Person](#person), or [Organization](#organization)
-- **Description:** The agent responsible for acces to the described resource. Use contact for this agent to report access problems.
+- **Description:** The agent responsible for access to the described resource. Use contact for this agent to report access problems.
 
 ### cdi:characterSet
 
@@ -759,7 +759,7 @@ A schema:DataDownload distribution should additionally be typed cdi:PhysicalData
 
 ### cdi:StructuredDataSet
 
-- A distribution whose @type also contains cdi:StructuredDataSet is a structured (hierarchical) document such as XML or JSON. It may carry cdif:encoding, the character encoding / serialization of the document (e.g., utf-8, application/json; type: string). Its fields are located with cdif:LocatorMapping items in cdif:hasPhysicalMapping, or with index-based cdif:PhysicalMapping items.
+- A distribution whose @type also contains cdi:StructuredDataSet is a structured (hierarchical) document such as XML or JSON. It may carry cdif:encoding, the character encoding / serialisation of the document (e.g., utf-8, application/json; type: string). Its fields are located with cdif:LocatorMapping items in cdif:hasPhysicalMapping, or with index-based cdif:PhysicalMapping items.
 
 ### cdi:isStructuredBy
 
@@ -850,10 +850,10 @@ An operation offered by a [Web API](#web-api); the value of its `potentialAction
 
 - **Cardinality:** Optional
 - **Content:** an action result object (the `actionResult` building block) -- typed `schema:DataDownload` but, unlike a file distribution, with **no** `schema:contentUrl` or `schema:contentSize` (the response is generated per request). It carries `schema:name`, `schema:description`, `schema:encodingFormat`, `dcterms:conformsTo`. It may optionally additionally be typed `cdi:PhysicalDataSet` (or a subclass `cdi:TabularTextDataSet` / `cdi:StructuredDataSet`).
-- **Description:** specifies the serialization scheme (encoding format, information model) for the expected representation of the API response. The result describes the *bytes* the service produces; the WebAPI distribution itself describes the *service*. At the Data Description level, when the result is additionally typed `cdi:PhysicalDataSet`, it may carry the physical-realization properties.
+- **Description:** specifies the serialisation scheme (encoding format, information model) for the expected representation of the API response. The result describes the *bytes* the service produces; the WebAPI distribution itself describes the *service*. At the Data Description level, when the result is additionally typed `cdi:PhysicalDataSet`, it may carry the physical-realisation properties.
 
 - `cdi:characterSet` — character encoding of the response
-- `cdif:hasPhysicalMapping` — see [CdifPhysicalMapping](#cdifphysicalmapping). The `cdif:formats_InstanceVariable` references inside each mapping point at `@id`s in the parent Dataset's `schema:variableMeasured` (the API response is another physical realization of those same InstanceVariables; do not redeclare the variables on the result).
+- `cdif:hasPhysicalMapping` — see [CdifPhysicalMapping](#cdifphysicalmapping). The `cdif:formats_InstanceVariable` references inside each mapping point at `@id`s in the parent Dataset's `schema:variableMeasured` (the API response is another physical realisation of those same InstanceVariables; do not redeclare the variables on the result).
 
 At the Data Structure level, the result also carries `cdi:isStructuredBy` (an inline `cdi:DataStructure` or `@id`-reference to one declared elsewhere). The Data Structure referenced from a WebAPI's `schema:result` MAY differ from the one referenced by sibling DataDownload distributions — e.g., the API may serve a long-format variant of a wide-format file download. `cdi:PhysicalDataSet` typing belongs on the result, NOT on the WebAPI distribution itself.
 
@@ -861,7 +861,7 @@ At the Data Structure level, the result also carries `cdi:isStructuredBy` (an in
 
 - **Cardinality:** Optional
 - **Content:** Thing
-- **Description:** Specifies the resource that is the object (input) of the action. The value is an open ended class (Thing can be anything...) for general description of Actions. When schema:Action (or a subclass) is used to descibe operations for a WebAPI distribution (the normal CDIF usage), the object is implicitly the resource that is the subject of the containing metadata record, so this property would be superfluous.
+- **Description:** Specifies the resource that is the object (input) of the action. The value is an open ended class (Thing can be anything...) for general description of Actions. When schema:Action (or a subclass) is used to describe operations for a WebAPI distribution (the normal CDIF usage), the object is implicitly the resource that is the subject of the containing metadata record, so this property would be superfluous.
 
 ### query-input
 
@@ -945,7 +945,7 @@ Object representing a person.
 
 [^ Back to TOC](#table-of-contents)
 
-An organization acting as an agent: a creator, contributor, publisher, provider, funder or maintainer of the resource, or a person's affiliation.
+An organisation acting as an agent: a creator, contributor, publisher, provider, funder or maintainer of the resource, or a person's affiliation.
 
 |property|cardinality|content|
 |-|-|-|
@@ -980,31 +980,31 @@ An organization acting as an agent: a creator, contributor, publisher, provider,
 
 - **Cardinality:** Required if no name
 - **Content:** string.uri or [PropertyValue-(identifier)](#propertyvalue-identifier)
-- **Description:** identifier for organization
+- **Description:** identifier for organisation
 
 ### schema:additionalType
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** string, [object reference](#object-reference), [DefinedTerm](#defined-term) or skos:Concept; URI-shaped values must be `{"@id": "..."}` (see [URI-shape values](#uri-shape-values-in-propertyid-and-additionaltype))
-- **Description:** other type names or identifiers to classify an organization in more detail
+- **Description:** other type names or identifiers to classify an organisation in more detail
 
 ### schema:alternateName
 
 - **Cardinality:** Optional
 - **Content:** string
-- **Description:** other labels by which the organization might be known
+- **Description:** other labels by which the organisation might be known
 
 ### schema:description
 
 - **Cardinality:** Optional
 - **Content:** string
-- **Description:** Free text description providing additional information about an organization
+- **Description:** Free text description providing additional information about an organisation
 
 ### schema:sameAs
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** string, [object reference](#object-reference)
-- **Description:** other identifiers for the organization
+- **Description:** other identifiers for the organisation
 
 ## MonetaryGrant
 
@@ -1015,7 +1015,7 @@ A source of funding for the described resource; the value of `funding`.
 |property|cardinality|content|
 |-|-|-|
 |`schema:identifier`|Required if no name or funder|string.uri or [PropertyValue-(identifier)](#propertyvalue-identifier)|
-|`schema:name`|Required if no identifer or funder|string|
+|`schema:name`|Required if no identifier or funder|string|
 |`schema:funder`|Required if no identifier or name|[object reference](#object-reference), [Person](#person), or [Organization](#organization)|
 |`@type`|Optional, Repeatable|string.uri; the list must include \'MonetaryGrant\'|
 |`schema:description`|Optional|string|
@@ -1035,7 +1035,7 @@ A source of funding for the described resource; the value of `funding`.
 
 ### schema:name
 
-- **Cardinality:** Required if no identifer or funder
+- **Cardinality:** Required if no identifier or funder
 - **Content:** string
 - **Description:** title of the grant
 
@@ -1043,7 +1043,7 @@ A source of funding for the described resource; the value of `funding`.
 
 - **Cardinality:** Required if no identifier or name
 - **Content:** [object reference](#object-reference), [Person](#person), or [Organization](#organization)
-- **Description:** the person or organization that sponsors or grants the acknowledged funding.
+- **Description:** the person or organisation that sponsors or grants the acknowledged funding.
 
 ### schema:description
 
@@ -1108,7 +1108,7 @@ This is the class used to provide information about the metadata record itself.
 
 - **Cardinality:** Optional
 - **Content:** [Person](#person) or [Organization](#organization)
-- **Description:** Identification of the agent that maintains the metadata, with contact information. Should include person name and affiliation, or position name and affiliation, or just organization name. e-mail address is preferred contact information.
+- **Description:** Identification of the agent that maintains the metadata, with contact information. Should include person name and affiliation, or position name and affiliation, or just organisation name. e-mail address is preferred contact information.
 
 ### schema:sdDatePublished
 
@@ -1151,7 +1151,7 @@ An accessible collection of data. The data might be metadata (about other resour
 
 - **Cardinality:** Optional
 - **Content:** string
-- **Description:** Label for the data catalog.
+- **Description:** Label for the data catalogue.
 
 ### schema:url
 
@@ -1163,7 +1163,7 @@ An accessible collection of data. The data might be metadata (about other resour
 
 - **Cardinality:** Optional
 - **Content:** string.uri or [PropertyValue-(identifier)](#propertyvalue-identifier)
-- **Description:** Identifier for the data catalog.
+- **Description:** Identifier for the data catalogue.
 
 ## PropertyValue-(variableMeasured)
 
@@ -1202,7 +1202,7 @@ The schema.org base shape of a `variableMeasured` item. In this profile each ite
 
 - **Cardinality:** Required
 - **Content:** string
-- **Description:** string label associated with the variable in the dataset serialization
+- **Description:** string label associated with the variable in the dataset serialisation
 
 ### schema:description
 
@@ -1444,7 +1444,7 @@ OR:
 
 [^ Back to TOC](#table-of-contents)
 
-Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Paleolithic) identified by URI, by numeric bounds that are time coordinates in a specified reference system (a time:Instant located by the TimePosition data type), or by calendar dates (a time:Instant located by an xsd:date). The calendar-date form is the object alternative to an ISO 8601 interval string, for when the interval needs a description. This implementation is a simplified profile based on the [W3C OWL time specification](https://www.w3.org/TR/owl-time/), using the [http://www.w3.org/2006/time#](http://www.w3.org/2006/time) namespace, which is included in the default context for this profile.
+Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Palaeolithic) identified by URI, by numeric bounds that are time coordinates in a specified reference system (a time:Instant located by the TimePosition data type), or by calendar dates (a time:Instant located by an xsd:date). The calendar-date form is the object alternative to an ISO 8601 interval string, for when the interval needs a description. This implementation is a simplified profile based on the [W3C OWL time specification](https://www.w3.org/TR/owl-time/), using the [http://www.w3.org/2006/time#](http://www.w3.org/2006/time) namespace, which is included in the default context for this profile.
 
 |property|cardinality|content|
 |-|-|-|
@@ -1515,7 +1515,7 @@ The numeric position of a [time:Instant](#timeinstant) in a temporal reference s
 
 - **Cardinality:** Required
 - **Content:** string.uri or [object reference](#object-reference)
-- **Description:** identifier for a temporal reference system; default is million years before prsent as a decimal number. Default is http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime
+- **Description:** identifier for a temporal reference system; default is million years before present as a decimal number. Default is http://www.opengis.net/def/crs/OGC/0/ChronometricGeologicTime
 
 ### time:numericPosition
 
@@ -1642,7 +1642,7 @@ The legacy anchor `#sec-cdifvariablemeasured` is retained on this section for ba
 
 - **Cardinality:** Required
 - **Content:** string
-- **Description:** String label associated with the variable in the dataset serialization. Inherited from PropertyValue. The other schema:PropertyValue properties of a variable are described in the [PropertyValue table](#polymorphism-of-propertyvalue).
+- **Description:** String label associated with the variable in the dataset serialisation. Inherited from PropertyValue. The other schema:PropertyValue properties of a variable are described in the [PropertyValue table](#polymorphism-of-propertyvalue).
 
 ### cdif:physicalDataType
 
@@ -1684,7 +1684,7 @@ The legacy anchor `#sec-cdifvariablemeasured` is retained on this section for ba
 
 - **Cardinality:** Optional
 - **Content:** [DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
-- **Description:** The application or technical system context in which the variable has been realized -- typically a statistical processing package or processing environment (InstanceVariable.platformType).
+- **Description:** The application or technical system context in which the variable has been realised -- typically a statistical processing package or processing environment (InstanceVariable.platformType).
 
 ### cdif:source
 
@@ -1726,7 +1726,7 @@ The legacy anchor `#sec-cdifvariablemeasured` is retained on this section for ba
 
 [^ Back to TOC](#table-of-contents)
 
-Defines the physical realization of one field in a tabular or structured dataset distribution — the column index (for tabular), the locator (for structured/hierarchical formats like NetCDF/HDF5), the physical type, format pattern, length, null sequence, defaults, etc., and a `cdif:formats_InstanceVariable` reference linking the column or path back to the `cdi:InstanceVariable` it realises in the parent dataset's `schema:variableMeasured`. Each item in a distribution's `cdif:hasPhysicalMapping` array is one CdifPhysicalMapping node. When a WebAPI distribution's `schema:potentialAction/schema:result` carries `cdif:hasPhysicalMapping`, the same shape applies to the response columns and the same `@id`s are referenced (a WebAPI response is another physical realization of the same conceptual variables; do not redeclare the InstanceVariables themselves on the result).
+Defines the physical realisation of one field in a tabular or structured dataset distribution — the column index (for tabular), the locator (for structured/hierarchical formats like NetCDF/HDF5), the physical type, format pattern, length, null sequence, defaults, etc., and a `cdif:formats_InstanceVariable` reference linking the column or path back to the `cdi:InstanceVariable` it realises in the parent dataset's `schema:variableMeasured`. Each item in a distribution's `cdif:hasPhysicalMapping` array is one CdifPhysicalMapping node. When a WebAPI distribution's `schema:potentialAction/schema:result` carries `cdif:hasPhysicalMapping`, the same shape applies to the response columns and the same `@id`s are referenced (a WebAPI response is another physical realisation of the same conceptual variables; do not redeclare the InstanceVariables themselves on the result).
 
 |property|cardinality|content|
 |-|-|-|
@@ -2073,7 +2073,7 @@ A  named bundle of one or more Statistic value objects for an instance variable,
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** [object reference](#object-reference) (`@id` only)
-- **Description:** CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarizes -- the per-bundle "what these numbers describe" link. Value is an array (at least one item) of object references (`@id`) to InstanceVariables declared in `schema:variableMeasured`; inline variables are not permitted.
+- **Description:** CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarises -- the per-bundle "what these numbers describe" link. Value is an array (at least one item) of object references (`@id`) to InstanceVariables declared in `schema:variableMeasured`; inline variables are not permitted.
 
 ### cdif:has_CategoryStatistics
 
@@ -2238,7 +2238,7 @@ Role given to a represented variable in the context of a data structure to quali
 
 [^ Back to TOC](#table-of-contents)
 
-Structure of a dimensional data set (organized collection of multidimensional data). It is described by dimension, measure and attribute components.
+Structure of a dimensional data set (organised collection of multidimensional data). It is described by dimension, measure and attribute components.
 
 |property|cardinality|content|
 |-|-|-|
@@ -2274,7 +2274,7 @@ Structure of a dimensional data set (organized collection of multidimensional da
 
 [^ Back to TOC](#table-of-contents)
 
-Structure of a long dataset (organized collection of long data). It is described by identifier, measure, attribute, variable descriptor and variable value components.
+Structure of a long dataset (organised collection of long data). It is described by identifier, measure, attribute, variable descriptor and variable value components.
 
 |property|cardinality|content|
 |-|-|-|
@@ -2310,7 +2310,7 @@ Structure of a long dataset (organized collection of long data). It is described
 
 [^ Back to TOC](#table-of-contents)
 
-Structure of a wide dataset (organized collection of wide data). It is described by identifier, measure and attribute components. Each record represents properties for one unit (instance) in the population described by the dataset.
+Structure of a wide dataset (organised collection of wide data). It is described by identifier, measure and attribute components. Each record represents properties for one unit (instance) in the population described by the dataset.
 
 |property|cardinality|content|
 |-|-|-|
@@ -2346,7 +2346,7 @@ Structure of a wide dataset (organized collection of wide data). It is described
 
 [^ Back to TOC](#table-of-contents)
 
-Role given to a represented variable that acts as a field in the compound identifier (the key structure) to disambiguate the cells in the multi-dimensional "cube".  Components are part of a compound identifier in which each variable is an axis in a coordinate system addressing a location in a matrix. These variables are often categorical, but also commonly include time, space or other continuous phenomena. Dimensions typically encompass a limited range of values, and are quantized.
+Role given to a represented variable that acts as a field in the compound identifier (the key structure) to disambiguate the cells in the multi-dimensional "cube".  Components are part of a compound identifier in which each variable is an axis in a coordinate system addressing a location in a matrix. These variables are often categorical, but also commonly include time, space or other continuous phenomena. Dimensions typically encompass a limited range of values, and are quantised.
 
 |property|cardinality|content|
 |-|-|-|
@@ -2508,7 +2508,7 @@ Conceptual variable with a substantive value domain specified.
 
 [^ Back to TOC](#table-of-contents)
 
-A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Becasue JSON-LD is an open-world implementation, any other skos properties may be included.
+A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, skos:inScheme, skos:notation, and skos:prefLabel. Because JSON-LD is an open-world implementation, any other skos properties may be included.
 
 |property|cardinality|content|
 |-|-|-|
@@ -2803,7 +2803,7 @@ Structures used as property values, which are not classes in their own right. Ob
 
 [^ Back to TOC](#table-of-contents)
 
-Information about how to communicate with a person or organization. CDIF only includes e-mail in its schema.
+Information about how to communicate with a person or organisation. CDIF only includes e-mail in its schema.
 
 |property|cardinality|content|
 |-|-|-|
@@ -2849,7 +2849,7 @@ For more granularity on how an agent contributed to a resource, use schema:Role.
 
 - **Cardinality:** Choice-at least one of schema:contributor, schema:agent, schema:participant is required
 - **Content:** [object reference](#object-reference), [Person](#person) or [Organization](#organization)
-- **Description:** a person or organization that has contributed in some way to the creation, publication or maintenance of the described resource; optionally with an assigned role.
+- **Description:** a person or organisation that has contributed in some way to the creation, publication or maintenance of the described resource; optionally with an assigned role.
 
 ## Defined Term
 
@@ -2922,7 +2922,7 @@ An identifier given as a `schema:PropertyValue`, used when the identifier is not
 
 - **Cardinality:** Required if no value
 - **Content:** string.url
-- **Description:** web-resolveable string for the identifier; host name part is location of a resolver that will return some representation for the given identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ
+- **Description:** web-resolvable string for the identifier; host name part is location of a resolver that will return some representation for the given identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ
 
 ### schema:propertyID
 
@@ -2934,7 +2934,7 @@ An identifier given as a `schema:PropertyValue`, used when the identifier is not
 
 [^ Back to TOC](#table-of-contents)
 
-A link to a work at a URL, such as a license or a terms-of-service document, implemented as `schema:CreativeWork`.
+A link to a work at a URL, such as a licence or a terms-of-service document, implemented as `schema:CreativeWork`.
 
 |property|cardinality|content|
 |-|-|-|
@@ -2972,7 +2972,7 @@ A link to a work at a URL, such as a license or a terms-of-service document, imp
 
 - **Cardinality:** Optional
 - **Content:** dcat:Role node, string, [object reference](#object-reference), [DefinedTerm](#defined-term) or skos:Concept
-- **Description:** Role of the related resource, for a link that expresses a typed relationship; a plain labeled link such as a license omits it.
+- **Description:** Role of the related resource, for a link that expresses a typed relationship; a plain labelled link such as a licence omits it.
 
 ### dcterms:relation
 
@@ -3218,4 +3218,4 @@ Properties for a schema.org identifier (schema:PropertyValue pattern). **Union-t
 
 - **Cardinality:** Choice-at least one of `schema:value`, `schema:url` is required
 - **Content:** string (URI)
-- **Description:** web-resolveable string for the identifier; host name part is location of a resolver that will return some representation for the given identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ
+- **Description:** web-resolvable string for the identifier; host name part is location of a resolver that will return some representation for the given identifier value. E.g. https://doi.org/10.5066/F7VX0DMQ
