@@ -21,7 +21,7 @@
     "https://creativecommons.org/licenses/by/4.0/"
   ],
   "schema:additionalType": [
-    "https://www.wikidata.org/wiki/Q47652734"
+    {"@id": "https://www.wikidata.org/wiki/Q47652734"}
   ],
   "schema:sameAs": [
     {
