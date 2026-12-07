@@ -241,7 +241,7 @@
       ],
       "schema:name": "patient_id",
       "cdif:physicalDataType": "xsd:string",
-      "cdif:isDefinedBy_RepresentedVariable": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "ex:struct/vitalsLong/rv/patientId"
       }
     },
@@ -262,7 +262,7 @@
       ],
       "schema:name": "measure_value",
       "cdif:physicalDataType": "xsd:decimal",
-      "cdif:isDefinedBy_RepresentedVariable": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "ex:struct/vitalsLong/rv/measureValue"
       }
     },
@@ -274,12 +274,12 @@
       ],
       "schema:name": "observed_at",
       "cdif:physicalDataType": "xsd:dateTime",
-      "cdif:isDefinedBy_RepresentedVariable": {
+      "cdif:isDefinedByRepresentedVariable": {
         "@id": "ex:struct/vitalsLong/rv/observedAt"
       }
     }
   ],
-  "cdif:has_PrimaryKey": {
+  "cdif:hasPrimaryKey": {
     "@type": [
       "cdif:PrimaryKey"
     ],
@@ -289,28 +289,28 @@
         "@type": [
           "cdi:ComponentPosition"
         ],
-        "cdi:indexes": {
+        "cdif:indexes": {
           "@id": "ex:var/patientId"
         },
-        "cdi:value": 1
+        "cdif:value": 1
       },
       {
         "@type": [
           "cdi:ComponentPosition"
         ],
-        "cdi:indexes": {
+        "cdif:indexes": {
           "@id": "ex:var/measureName"
         },
-        "cdi:value": 2
+        "cdif:value": 2
       },
       {
         "@type": [
           "cdi:ComponentPosition"
         ],
-        "cdi:indexes": {
+        "cdif:indexes": {
           "@id": "ex:var/observedAt"
         },
-        "cdi:value": 3
+        "cdif:value": 3
       }
     ]
   },
@@ -326,18 +326,18 @@
       "schema:encodingFormat": [
         "text/csv"
       ],
-      "cdi:characterSet": "UTF-8",
+      "cdif:characterSet": "UTF-8",
       "schema:contentSize": "2.4 MB",
-      "cdi:isDelimited": true,
-      "cdi:delimiter": ",",
-      "cdi:hasHeader": true,
-      "cdi:headerRowCount": 1,
+      "cdif:isDelimited": true,
+      "cdif:delimiter": ",",
+      "cdif:hasHeader": true,
+      "cdif:headerRowCount": 1,
       "cdif:hasPhysicalMapping": [
         {
           "cdif:index": 0,
           "cdif:format": "string",
           "cdif:physicalDataType": "string",
-          "cdif:formats_InstanceVariable": {
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var/patientId"
           }
         },
@@ -345,7 +345,7 @@
           "cdif:index": 1,
           "cdif:format": "string",
           "cdif:physicalDataType": "string",
-          "cdif:formats_InstanceVariable": {
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var/measureName"
           }
         },
@@ -353,7 +353,7 @@
           "cdif:index": 2,
           "cdif:format": "decimal",
           "cdif:physicalDataType": "decimal",
-          "cdif:formats_InstanceVariable": {
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var/measureValue"
           }
         },
@@ -361,23 +361,23 @@
           "cdif:index": 3,
           "cdif:format": "ISO8601",
           "cdif:physicalDataType": "dateTime",
-          "cdif:formats_InstanceVariable": {
+          "cdif:formatsInstanceVariable": {
             "@id": "ex:var/observedAt"
           }
         }
       ],
-      "cdi:isStructuredBy": {
+      "cdif:isStructuredBy": {
         "@type": [
           "cdi:LongDataStructure"
         ],
         "@id": "ex:struct/vitalsLong",
-        "cdi:has_DataStructureComponent": [
+        "cdif:hasDataStructureComponent": [
           {
             "@type": [
               "cdi:IdentifierComponent"
             ],
             "@id": "ex:struct/vitalsLong/comp/patientId",
-            "cdif:isDefinedBy_Variable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@type": [
                 "cdi:RepresentedVariable"
               ],
@@ -394,7 +394,7 @@
               "cdi:VariableDescriptorComponent"
             ],
             "@id": "ex:struct/vitalsLong/comp/measureName",
-            "cdif:isDefinedBy_DescriptorVariable": {
+            "cdif:isDefinedByDescriptorVariable": {
               "@type": [
                 "cdi:DescriptorVariable"
               ],
@@ -418,7 +418,7 @@
                       "cdif:name": [
                         "systolic_blood_pressure"
                       ],
-                      "cdi:simpleUnitOfMeasure": "mmHg",
+                      "cdif:simpleUnitOfMeasure": "mmHg",
                       "cdif:hasIntendedDataType": "xsd:decimal"
                     }
                   },
@@ -432,7 +432,7 @@
                       "cdif:name": [
                         "diastolic_blood_pressure"
                       ],
-                      "cdi:simpleUnitOfMeasure": "mmHg",
+                      "cdif:simpleUnitOfMeasure": "mmHg",
                       "cdif:hasIntendedDataType": "xsd:decimal"
                     }
                   },
@@ -446,7 +446,7 @@
                       "cdif:name": [
                         "heart_rate"
                       ],
-                      "cdi:simpleUnitOfMeasure": "bpm",
+                      "cdif:simpleUnitOfMeasure": "bpm",
                       "cdif:hasIntendedDataType": "xsd:decimal"
                     }
                   },
@@ -460,14 +460,14 @@
                       "cdif:name": [
                         "body_temperature_celsius"
                       ],
-                      "cdi:simpleUnitOfMeasure": "Cel",
+                      "cdif:simpleUnitOfMeasure": "Cel",
                       "cdif:hasIntendedDataType": "xsd:decimal"
                     }
                   }
                 ]
               }
             },
-            "cdi:refersTo": {
+            "cdif:refersTo": {
               "@id": "ex:struct/vitalsLong/comp/measureValue"
             }
           },
@@ -476,7 +476,7 @@
               "cdi:VariableValueComponent"
             ],
             "@id": "ex:struct/vitalsLong/comp/measureValue",
-            "cdif:isDefinedBy_Variable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@type": [
                 "cdi:RepresentedVariable"
               ],
@@ -498,7 +498,7 @@
                 "@id": "ex:struct/vitalsLong/comp/measureValue"
               }
             ],
-            "cdif:isDefinedBy_Variable": {
+            "cdif:isDefinedByRepresentedVariable": {
               "@type": [
                 "cdi:RepresentedVariable"
               ],
@@ -511,7 +511,7 @@
             }
           }
         ],
-        "cdif:has_PrimaryKey": {
+        "cdif:hasPrimaryKey": {
           "@type": [
             "cdif:PrimaryKey"
           ],
@@ -521,28 +521,28 @@
               "@type": [
                 "cdi:ComponentPosition"
               ],
-              "cdi:indexes": {
+              "cdif:indexes": {
                 "@id": "ex:var/patientId"
               },
-              "cdi:value": 1
+              "cdif:value": 1
             },
             {
               "@type": [
                 "cdi:ComponentPosition"
               ],
-              "cdi:indexes": {
+              "cdif:indexes": {
                 "@id": "ex:var/measureName"
               },
-              "cdi:value": 2
+              "cdif:value": 2
             },
             {
               "@type": [
                 "cdi:ComponentPosition"
               ],
-              "cdi:indexes": {
+              "cdif:indexes": {
                 "@id": "ex:var/observedAt"
               },
-              "cdi:value": 3
+              "cdif:value": 3
             }
           ]
         }
@@ -600,18 +600,18 @@
             "schema:encodingFormat": [
               "text/csv"
             ],
-            "cdi:characterSet": "UTF-8",
+            "cdif:characterSet": "UTF-8",
             "schema:contentSize": "0.5 MB",
-            "cdi:isDelimited": true,
-            "cdi:delimiter": ",",
-            "cdi:hasHeader": true,
-            "cdi:headerRowCount": 1,
+            "cdif:isDelimited": true,
+            "cdif:delimiter": ",",
+            "cdif:hasHeader": true,
+            "cdif:headerRowCount": 1,
             "cdif:hasPhysicalMapping": [
               {
                 "cdif:index": 0,
                 "cdif:format": "string",
                 "cdif:physicalDataType": "string",
-                "cdif:formats_InstanceVariable": {
+                "cdif:formatsInstanceVariable": {
                   "@id": "ex:var/patientId"
                 }
               },
@@ -619,7 +619,7 @@
                 "cdif:index": 1,
                 "cdif:format": "string",
                 "cdif:physicalDataType": "string",
-                "cdif:formats_InstanceVariable": {
+                "cdif:formatsInstanceVariable": {
                   "@id": "ex:var/measureName"
                 }
               },
@@ -627,7 +627,7 @@
                 "cdif:index": 2,
                 "cdif:format": "decimal",
                 "cdif:physicalDataType": "decimal",
-                "cdif:formats_InstanceVariable": {
+                "cdif:formatsInstanceVariable": {
                   "@id": "ex:var/measureValue"
                 }
               },
@@ -635,12 +635,12 @@
                 "cdif:index": 3,
                 "cdif:format": "ISO8601",
                 "cdif:physicalDataType": "dateTime",
-                "cdif:formats_InstanceVariable": {
+                "cdif:formatsInstanceVariable": {
                   "@id": "ex:var/observedAt"
                 }
               }
             ],
-            "cdi:isStructuredBy": {
+            "cdif:isStructuredBy": {
               "@id": "ex:struct/vitalsLong"
             }
           },
@@ -712,11 +712,11 @@
         "schema:termCode": "count",
         "schema:inDefinedTermSet": "https://ddialliance.org/vocab/statistic-types"
       },
-      "cdi:statistic": [
+      "cdif:statistic": [
         {
-          "cdi:computationBase": "Total",
-          "cdi:content": 12450,
-          "cdi:typeOfNumericValue": "decimal"
+          "cdif:computationBase": "Total",
+          "cdif:content": 12450,
+          "cdif:typeOfNumericValue": "decimal"
         }
       ]
     }

@@ -2,7 +2,7 @@
 
 ## Project context
 
-This repository publishes the **CDIF Discovery / Data Description / Data Structure** composite application profile (`DiscoveryDataDescriptionStructure`). It composes the `profile-core`, `profile-discovery`, `profile-datadescription`, and `profile-datastructure` modules and adds the full DDI-CDI structural model (data structures, component subclasses, represented variables, value domains, keys). Distribution items are expected to carry `cdi:isStructuredBy`.
+This repository publishes the **CDIF Discovery / Data Description / Data Structure** composite application profile (`DiscoveryDataDescriptionStructure`). It composes the `profile-core`, `profile-discovery`, `profile-datadescription`, and `profile-datastructure` modules and adds the full DDI-CDI structural model (data structures, component subclasses, represented variables, value domains, keys). Distribution items are expected to carry `cdif:isStructuredBy`.
 
 ## Key files
 
