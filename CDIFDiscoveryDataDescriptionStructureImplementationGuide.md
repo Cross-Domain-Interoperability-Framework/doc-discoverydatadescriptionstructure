@@ -42,7 +42,7 @@
   - [cdif:SubstantiveValueDomain](#cdifsubstantivevaluedomain)
   - [cdif:SentinelValueDomain](#cdifsentinelvaluedomain)
   - [cdif:EnumerationDomain](#cdifenumerationdomain)
-  - [cdif:Key](#cdifkey)
+  - [cdif:PrimaryKey](#cdifprimarykey)
   - [cdi:StatisticsCollection](#cdistatisticscollection)
   - [cdi:Statistics](#cdistatistics)
   - [cdi:CategoryStatistics](#cdicategorystatistics)
@@ -57,7 +57,7 @@
   - [ForeignKey](#foreignkey)
   - [IdentifierComponent](#identifiercomponent)
   - [MeasureComponent](#measurecomponent)
-  - [PrimaryKey](#primarykey) — see [cdif:Key](#cdifkey)
+  - [PrimaryKey](#primarykey) — see [cdif:PrimaryKey](#cdifprimarykey)
   - [VariableDescriptorComponent](#variabledescriptorcomponent)
   - [VariableValueComponent](#variablevaluecomponent)
 - [Value types](#value-types)
@@ -360,7 +360,7 @@ This document specification defines, or constrains, the following classes. The D
 |[cdif:SubstantiveValueDomain](#cdifsubstantivevaluedomain)|`cdif:SubstantiveValueDomain`|The valid, meaningful values of a variable. The value of `cdi:takesSubstantiveValuesFrom`.|
 |[cdif:SentinelValueDomain](#cdifsentinelvaluedomain)|`cdif:SentinelValueDomain`|The missing / not-applicable codes of a variable. A value of `cdi:takesSentinelValuesFrom`.|
 |[cdif:EnumerationDomain](#cdifenumerationdomain)|`cdif:EnumerationDomain`|An enumerated value domain. The value of a value domain's `cdif:takesValuesFrom`.|
-|[cdif:Key](#cdifkey)|`cdif:Key`|An ordered set of variables that uniquely identify a record. The value of `cdif:has_PrimaryKey`.|
+|[cdif:PrimaryKey](#cdifprimarykey)|`cdif:PrimaryKey`|An ordered set of variables that uniquely identify a record. The value of `cdif:has_PrimaryKey`.|
 |[cdi:StatisticsCollection](#cdistatisticscollection)|`cdi:StatisticsCollection`|A group of Statistics nodes.|
 |[cdi:Statistics](#cdistatistics)|`cdi:Statistics`|A bundle of Statistic values for a variable.|
 |[cdi:CategoryStatistics](#cdicategorystatistics)|`cdi:CategoryStatistics`|Statistics for one Category of a variable.|
@@ -419,7 +419,7 @@ This profile applies to description of resources that can be described using the
 |`schema:spatialCoverage`|Optional, Repeatable|[Place](#place)|
 |`schema:temporalCoverage`|Optional, Repeatable|string (ISO 8601) or [time:ProperInterval](#timeproper-interval)|
 |`dqv:hasQualityMeasurement`|Optional, Repeatable|[dqv:QualityMeasurement](#dqvqualitymeasurement)|
-|`cdif:has_PrimaryKey`|Optional|[cdif:Key](#cdifkey)|
+|`cdif:has_PrimaryKey`|Optional|[cdif:PrimaryKey](#cdifprimarykey)|
 |`cdif:statistics`|Optional, Repeatable|[cdi:Statistics](#cdistatistics), [cdi:CategoryStatistics](#cdicategorystatistics), or [cdi:StatisticsCollection](#cdistatisticscollection); inline or `@id`-reference|
 
 **Required Properties from cdif Core profile** <a id="required-properties-from-cdif-core-profile"></a>
@@ -658,8 +658,8 @@ This profile applies to description of resources that can be described using the
 ### cdif:has_PrimaryKey
 
 - **Cardinality:** Optional
-- **Content:** [cdif:Key](#cdifkey)
-- **Description:** Primary key of the dataset: a `cdif:Key` whose `cdif:isComposedOf` is an ordered list of `cdi:ComponentPosition` wrappers. Each wrapper carries `cdi:indexes` (an `@id`-reference to the `cdi:InstanceVariable` at that position, drawn from `schema:variableMeasured`) and `cdi:value` (the 1-based integer position in the key, default `1`). Together the wrappers identify each data instance. Matches the canonical DDI-CDI PrimaryKey structure defined in `ddi-cdif-data-structure`.
+- **Content:** [cdif:PrimaryKey](#cdifprimarykey)
+- **Description:** Primary key of the dataset: a `cdif:PrimaryKey` whose `cdif:isComposedOf` is an ordered list of `cdi:ComponentPosition` wrappers. Each wrapper carries `cdi:indexes` (an `@id`-reference to the `cdi:InstanceVariable` at that position, drawn from `schema:variableMeasured`) and `cdi:value` (the 1-based integer position in the key, default `1`). Together the wrappers identify each data instance. Matches the canonical DDI-CDI PrimaryKey structure defined in `ddi-cdif-data-structure`.
 
 ### cdif:statistics
 
@@ -1949,7 +1949,7 @@ vocabulary documented as an enumerated value domain — typically a SKOS Concept
 - **Content:** SKOS ConceptScheme inline, or [object reference](#object-reference)
 - **Description:** The codelist whose notation values define the allowed values of this enumeration domain. A domain must state its values either by naming the codelist that defines them or in prose.
 
-## cdif:Key
+## cdif:PrimaryKey
 
 [^ Back to TOC](#table-of-contents)
 
@@ -1957,15 +1957,15 @@ The CDIF profile of DDI-CDI PrimaryKey: an ordered set of `cdi:InstanceVariable`
 
 |property|cardinality|content|
 |-|-|-|
-|`@type`|**Required**, Repeatable|string.uri; the list must include 'cdif:Key'|
+|`@type`|**Required**, Repeatable|string.uri; the list must include 'cdif:PrimaryKey'|
 |`cdif:isComposedOf`|**Required**, Repeatable|Array of `cdi:ComponentPosition` wrappers|
 |`@id`|Optional|string.uri|
 
 ### @type
 
 - **Cardinality:** Required, Repeatable
-- **Content:** string.uri; the list must include 'cdif:Key'
-- **Description:** MUST include `cdif:Key`.
+- **Content:** string.uri; the list must include 'cdif:PrimaryKey'
+- **Description:** MUST include `cdif:PrimaryKey`.
 
 ### @id
 
@@ -2244,7 +2244,7 @@ Structure of a dimensional data set (organised collection of multidimensional da
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of strings, contains 'cdi:DimensionalDataStructure'|
 |`cdi:has_DataStructureComponent`|**Required**, Repeatable|array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdi:DimensionComponent**, **cdi:MeasureComponent**, or **cdi:AttributeComponent**|
-|`cdif:has_PrimaryKey`|Optional|a [cdif:Key](#cdifkey), or an [object reference](#object-reference) to one|
+|`cdif:has_PrimaryKey`|Optional|a [cdif:PrimaryKey](#cdifprimarykey), or an [object reference](#object-reference) to one|
 |`cdif:has_ForeignKey`|Optional, Repeatable|array of [cdif:ForeignKey](#foreignkey) or [object reference](#object-reference) to a cdif:ForeignKey|
 
 ### @type
@@ -2261,8 +2261,8 @@ Structure of a dimensional data set (organised collection of multidimensional da
 ### cdif:has_PrimaryKey
 
 - **Cardinality:** Optional
-- **Content:** a [cdif:Key](#cdifkey), or an [object reference](#object-reference) to one
-- **Description:** property that specifies variables in the structure that uniquely identify a unit in the population described. value: a cdif:Key, or an object reference to one. 
+- **Content:** a [cdif:PrimaryKey](#cdifprimarykey), or an [object reference](#object-reference) to one
+- **Description:** property that specifies variables in the structure that uniquely identify a unit in the population described. value: a cdif:PrimaryKey, or an object reference to one. 
 
 ### cdif:has_ForeignKey
 
@@ -2280,7 +2280,7 @@ Structure of a long dataset (organised collection of long data). It is described
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of strings, contains 'cdi:LongDataStructure'|
 |`cdi:has_DataStructureComponent`|**Required**, Repeatable|array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdi:IdentifierComponent**, **cdi:VariableDescriptorComponent**, **cdi:VariableValueComponent**, or **cdi:AttributeComponent**|
-|`cdif:has_PrimaryKey`|Optional|a [cdif:Key](#cdifkey), or an [object reference](#object-reference) to one|
+|`cdif:has_PrimaryKey`|Optional|a [cdif:PrimaryKey](#cdifprimarykey), or an [object reference](#object-reference) to one|
 |`cdif:has_ForeignKey`|Optional, Repeatable|array of [cdif:ForeignKey](#foreignkey) or [object reference](#object-reference) to a cdif:ForeignKey|
 
 ### @type
@@ -2297,8 +2297,8 @@ Structure of a long dataset (organised collection of long data). It is described
 ### cdif:has_PrimaryKey
 
 - **Cardinality:** Optional
-- **Content:** a [cdif:Key](#cdifkey), or an [object reference](#object-reference) to one
-- **Description:** property that specifies variables in the structure that uniquely identify a unit in the population described. value: a cdif:Key, or an object reference to one. 
+- **Content:** a [cdif:PrimaryKey](#cdifprimarykey), or an [object reference](#object-reference) to one
+- **Description:** property that specifies variables in the structure that uniquely identify a unit in the population described. value: a cdif:PrimaryKey, or an object reference to one. 
 
 ### cdif:has_ForeignKey
 
@@ -2316,7 +2316,7 @@ Structure of a wide dataset (organised collection of wide data). It is described
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of strings, contains 'cdi:WideDataStructure'|
 |`cdi:has_DataStructureComponent`|**Required**, Repeatable|array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdi:IdentifierComponent**, **cdi:MeasureComponent**, or **cdi:AttributeComponent**|
-|`cdif:has_PrimaryKey`|Optional|a [cdif:Key](#cdifkey), or an [object reference](#object-reference) to one|
+|`cdif:has_PrimaryKey`|Optional|a [cdif:PrimaryKey](#cdifprimarykey), or an [object reference](#object-reference) to one|
 |`cdif:has_ForeignKey`|Optional, Repeatable|array of [cdif:ForeignKey](#foreignkey) or [object reference](#object-reference) to a cdif:ForeignKey|
 
 ### @type
@@ -2333,8 +2333,8 @@ Structure of a wide dataset (organised collection of wide data). It is described
 ### cdif:has_PrimaryKey
 
 - **Cardinality:** Optional
-- **Content:** a [cdif:Key](#cdifkey), or an [object reference](#object-reference) to one
-- **Description:** property that specifies variables in the structure that uniquely identify a unit in the population described. value: a cdif:Key, or an object reference to one. 
+- **Content:** a [cdif:PrimaryKey](#cdifprimarykey), or an [object reference](#object-reference) to one
+- **Description:** property that specifies variables in the structure that uniquely identify a unit in the population described. value: a cdif:PrimaryKey, or an object reference to one. 
 
 ### cdif:has_ForeignKey
 
@@ -2695,7 +2695,7 @@ Role given to a represented variable in the context of a data structure to hold 
 
 [^ Back to TOC](#table-of-contents)
 
-- **There is no separate `cdif:PrimaryKey` class.** `cdif:has_PrimaryKey` on a data structure takes the same [cdif:Key](#cdifkey) that `cdif:has_PrimaryKey` takes at dataset level, so a structure-level key and a dataset-level key can be one node referenced from both. See [cdif:Key](#cdifkey) for the properties.
+- **One class serves both levels.** `cdif:has_PrimaryKey` on a data structure takes the same [cdif:PrimaryKey](#cdifprimarykey) that `cdif:has_PrimaryKey` takes at dataset level, so a structure-level key and a dataset-level key can be one node referenced from both. See [cdif:PrimaryKey](#cdifprimarykey) for the properties.
 - Note in particular that position is **explicit**, in `cdi:value` on a `cdi:ComponentPosition` wrapper. Earlier revisions of this guide described array order as the position and a `cdif:position` property on the item; neither was ever what the schema required.
 
 ## VariableDescriptorComponent
