@@ -561,7 +561,7 @@
         "schema:identifier": "https://www.ogc.org/standard/ogcapi-features/",
         "schema:termCode": "ogcapi-features"
       },
-      "schema:termsOfService": "Open access, no authentication required.",
+      "schema:termsOfService": ["Open access, no authentication required."],
       "schema:documentation": {
         "@type": [
           "schema:CreativeWork",
