@@ -46,9 +46,9 @@
   - [cdi:StatisticsCollection](#cdistatisticscollection)
   - [cdi:Statistics](#cdistatistics)
   - [cdi:CategoryStatistics](#cdicategorystatistics)
-  - [cdi:Category](#cdicategory)
   - [AttributeComponent](#attributecomponent)
   - [cdi:DimensionalDataStructure](#cdidimensionaldatastructure)
+  - [cdi:DimensionGroup](#cdidimensiongroup)
   - [cdi:LongDataStructure](#cdilongdatastructure)
   - [cdi:WideDataStructure](#cdiwidedatastructure)
   - [cdi:DimensionComponent](#cdidimensioncomponent)
@@ -114,7 +114,7 @@ A conforming catalogue record declares all four profile identifiers on `dcterms:
 
 A record conforming to several profiles lists every profile IRI in `dcterms:conformsTo`.
 
-A record is validated against this composite, so it carries what each composed module requires. `schema:subjectOf` is required, and its `dcterms:conformsTo` must include `https://w3id.org/cdif/core/2.0` (from `cdifCore`), `https://w3id.org/cdif/discovery/2.0` (from `cdifDiscovery`) and `https://w3id.org/cdif/data_structure/2.0` (from `cdifDataStructure`, which also requires `schema:distribution`, with at least one distribution, WebAPI action result or archive part carrying `cdif:isStructuredBy`). `https://w3id.org/cdif/data_description/2.0` (from `cdifDataDescription`) is required when `schema:variableMeasured` is non-empty; `schema:variableMeasured` itself is required but may be an empty array. A record any of whose distributions lists `schema:hasPart` must also declare `https://w3id.org/cdif/manifest/2.0`.
+A record is validated against this composite, so it carries what each composed module requires. `schema:subjectOf` is required, and its `dcterms:conformsTo` must include `https://w3id.org/cdif/core/2.0` (from `cdifCore`), `https://w3id.org/cdif/discovery/2.0` (from `cdifDiscovery`) and `https://w3id.org/cdif/data_structure/2.0` (from `cdifDataStructure`, which also requires `schema:distribution`, with at least one distribution, WebAPI action result or archive part carrying `cdif:isStructuredBy`). `https://w3id.org/cdif/data_description/2.0` (from `cdifDataDescription`) is required when `schema:variableMeasured` is non-empty; `schema:variableMeasured` itself is required. It may be empty only when the record does not declare that URI, since a record that declares it lists at least one variable. A record any of whose distributions lists `schema:hasPart` must also declare `https://w3id.org/cdif/manifest/2.0`.
 
 ## 3. The data-structure layer
 
@@ -364,9 +364,9 @@ This document specification defines, or constrains, the following classes. The D
 |[cdi:StatisticsCollection](#cdistatisticscollection)|`cdi:StatisticsCollection`|A group of Statistics nodes.|
 |[cdi:Statistics](#cdistatistics)|`cdi:Statistics`|A bundle of Statistic values for a variable.|
 |[cdi:CategoryStatistics](#cdicategorystatistics)|`cdi:CategoryStatistics`|Statistics for one Category of a variable.|
-|[cdi:Category](#cdicategory)|`cdi:Category`|The Category a CategoryStatistics is for. The value of `cdif:for`.|
 |[AttributeComponent](#attributecomponent)|`cdi:AttributeComponent`|A component that qualifies observations or gives supplementary information.|
 |[cdi:DimensionalDataStructure](#cdidimensionaldatastructure)|`cdi:DimensionalDataStructure`|Structure of a dimensional ("cube") dataset. A value of `cdif:isStructuredBy`.|
+|[cdi:DimensionGroup](#cdidimensiongroup)|`cdi:DimensionGroup`|A reusable set of dimensions. A value of `cdif:usesDimensionGroup`.|
 |[cdi:LongDataStructure](#cdilongdatastructure)|`cdi:LongDataStructure`|Structure of a long dataset. A value of `cdif:isStructuredBy`.|
 |[cdi:WideDataStructure](#cdiwidedatastructure)|`cdi:WideDataStructure`|Structure of a wide dataset. A value of `cdif:isStructuredBy`.|
 |[cdi:DimensionComponent](#cdidimensioncomponent)|`cdi:DimensionComponent`|A coordinate axis of a dimensional structure.|
@@ -623,7 +623,7 @@ This profile applies to description of resources that can be described using the
 
 - **Cardinality:** Required, Repeatable
 - **Content:** [PropertyValue-(variableMeasured)](#propertyvalue-variablemeasured) extended as [cdi:InstanceVariable](#cdiinstancevariable)
-- **Description:** The property is required but may be an empty array; a record whose schema:variableMeasured is non-empty must declare data_description/2.0 conformance (see [Conformance](#2-conformance)). Each variableMeasured item is a CDIF profile of the DDI-CDI InstanceVariable or RepresentedVariable classes. The item is typed `cdi:InstanceVariable` and `schema:PropertyValue` (or `schema:PropertyValueSpecification`), MUST carry `@id` and `schema:name`, and extends the basic Discovery `variableMeasured` shape with properties describing the variable's data type, role, source, value domain, weighting, and summary statistics. See [PropertyValue-(variableMeasured)](#propertyvalue-variablemeasured) for the schema.org base properties and [cdi:InstanceVariable](#cdiinstancevariable) for the CDIF extensions.
+- **Description:** The property is required. A record that declares data_description/2.0 conformance lists at least one variable, and a record whose schema:variableMeasured is non-empty must declare data_description/2.0 conformance (see [Conformance](#2-conformance)). Each variableMeasured item is a CDIF profile of the DDI-CDI InstanceVariable or RepresentedVariable classes. The item is typed `cdi:InstanceVariable` and `schema:PropertyValue` (or `schema:PropertyValueSpecification`), MUST carry `@id` and `schema:name`, and extends the basic Discovery `variableMeasured` shape with properties describing the variable's data type, role, source, value domain, weighting, and summary statistics. See [PropertyValue-(variableMeasured)](#propertyvalue-variablemeasured) for the schema.org base properties and [cdi:InstanceVariable](#cdiinstancevariable) for the CDIF extensions.
 
 > **InstanceVariable across CDIF profiles.** The `schema:variableMeasured` item carries a different feature set depending on which CDIF profile a Dataset conforms to:
 >
@@ -779,7 +779,7 @@ Provides information to request data through a web accessible service endpoint. 
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include \'WebAPI\'|
 |`schema:serviceType`|**Required**|string or [DefinedTerm](#defined-term)|
-|`schema:termsOfService`|**Required**|string or [LabeledLink](#labeled-link)|
+|`schema:termsOfService`|**Required**, Repeatable|array of string, [object reference](#object-reference) or [LabeledLink](#labeled-link), at least one|
 |`schema:potentialAction`|**Required**, Repeatable|[Action](#action)|
 |`schema:documentation`|Optional|string or [LabeledLink](#labeled-link)|
 
@@ -797,8 +797,8 @@ Provides information to request data through a web accessible service endpoint. 
 
 ### schema:termsOfService
 
-- **Cardinality:** Required
-- **Content:** string or [LabeledLink](#labeled-link)
+- **Cardinality:** Required, Repeatable
+- **Content:** array of string, [object reference](#object-reference) or [LabeledLink](#labeled-link), at least one
 - **Description:** Description of access privileges required to use the API, e.g. registration, licensing, payments. Note that access constraints applying to all distributions of the resource should be specified in the access constraints for the resource description as a whole.
 
 ### schema:documentation
@@ -1309,7 +1309,7 @@ CHOICE. At least one of the following four is required
 
 - **Cardinality:** Required if no name, identifier, or geo
 - **Content:** [sf:SimpleFeature](#sfsimplefeature)
-- **Description:** A single WKT geometry, using [wkt geometry](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry), see [Ocean InfoHub](https://book.oceaninfohub.org/thematics/spatial/README.html#simple-geosparql-wkt). Other geometry schemes might be specified in a specific domain profile, e.g. for atmospheric, subsurface data, or local coordinate systems. NOTE that the location specified here should be the same as the schema.org point or contained within the specified bounding box.
+- **Description:** A single geometry object, using [wkt geometry](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry), see [Ocean InfoHub](https://book.oceaninfohub.org/thematics/spatial/README.html#simple-geosparql-wkt). Other geometry schemes might be specified in a specific domain profile, e.g. for atmospheric, subsurface data, or local coordinate systems. NOTE that the location specified here should be the same as the schema.org point or contained within the specified bounding box.
 
 ### schema:alternateName
 
@@ -1385,20 +1385,20 @@ The value of a [Place](#place)'s `geosparql:hasGeometry`: a single object (not a
 
 |property|cardinality|content|
 |-|-|-|
-|`geosparql:asWKT`|**Required**|typed string -- a single object {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}|
-|`@type`|Optional, Repeatable|string:uri|
+|`geosparql:asWKT`|**Required**, Repeatable|array of one or more typed strings, each {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}|
+|`@type`|**Required**|array holding exactly one `sf:` geometry type|
 
 ### @type
 
-- **Cardinality:** Optional, Repeatable
-- **Content:** string:uri
-- **Description:** should be one of sf:Point, sf:LineString, sf:Polygon, sf:MultiPoint, sf:MultiLineString, sf:MultiPolygon or sf:GeometryCollection (sf: is http://www.opengis.net/ont/sf#). SHACL reports a Warning when the type is missing or is anything else. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl
+- **Cardinality:** Required
+- **Content:** array holding one string
+- **Description:** an array holding exactly one of sf:Point, sf:LineString, sf:Polygon, sf:MultiPoint, sf:MultiLineString, sf:MultiPolygon or sf:GeometryCollection (sf: is http://www.opengis.net/ont/sf#). The JSON Schema rejects a geometry without it or with any other type; SHACL reports a Warning. See https://opengeospatial.github.io/ogc-geosparql/geosparql11/sf_geometries.ttl
 
 ### geosparql:asWKT
 
-- **Cardinality:** Required
-- **Content:** typed string -- a single object {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}
-- **Description:** geosparql specifies that a well known text (WKT) geometry object has an \@value that is a WKT string (e.g. \'POINT(-76 -18)\'), and an \@type \"geosparql:wktLiteral\". Give \@type as a single string; the array form is deprecated (invalid JSON-LD). The coordinate reference system is CRS84 (longitude then latitude) unless the string starts with another CRS IRI in angle brackets, e.g. `<http://www.opengis.net/def/crs/EPSG/0/4326> POINT(-18 -76)`.
+- **Cardinality:** Required, Repeatable
+- **Content:** array of one or more typed strings, each {\"@type\": \"geosparql:wktLiteral\", \"@value\": string}
+- **Description:** geosparql specifies that a well known text (WKT) geometry object has an \@value that is a WKT string (e.g. \'POINT(-76 -18)\'), and an \@type \"geosparql:wktLiteral\". Give \@type as a single string; the array form is deprecated (invalid JSON-LD). The coordinate reference system is CRS84 (longitude then latitude) unless the string starts with another CRS IRI in angle brackets, e.g. `<http://www.opengis.net/def/crs/EPSG/0/4326> POINT(-18 -76)`. The value is an array, even for one string; repeat it to give the same geometry in more than one coordinate reference system.
 
 ## time:Instant
 
@@ -1442,8 +1442,8 @@ Intervals can be bounded by named ordinal eras (e.g. Jurassic, Tang dynasty, Pal
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string:uri; the list must include \'time:ProperInterval\'|
-|`time:intervalStartedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|string (URI or CURIE of a named era, e.g. isc:LowerDevonian)|
-|`time:intervalFinishedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|string (URI or CURIE of a named era, e.g. isc:LowerDevonian)|
+|`time:intervalStartedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|[object reference](#object-reference) to a named era, e.g. `{"@id": "isc:LowerDevonian"}`|
+|`time:intervalFinishedBy`|Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required|[object reference](#object-reference) to a named era, e.g. `{"@id": "isc:LowerDevonian"}`|
 |`time:hasBeginning`|Choice-at least one of time:hasBeginning, time:hasEnd is required|[time:Instant](#timeinstant)|
 |`time:hasEnd`|Choice-at least one of time:hasBeginning, time:hasEnd is required|[time:Instant](#timeinstant)|
 |`schema:description`|Optional|string|
@@ -1464,13 +1464,13 @@ Choice:
 ### time:intervalStartedBy
 
 - **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
-- **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
+- **Content:** [object reference](#object-reference) to a named era, e.g. `{"@id": "isc:LowerDevonian"}`
 - **Description:** identifier for a named time ordinal era that is older bound of time interval, e.g. \'isc:LowerDevonian\'
 
 ### time:intervalFinishedBy
 
 - **Cardinality:** Choice-at least one of time:intervalFinishedBy, time:intervalStartedBy is required
-- **Content:** string (URI or CURIE of a named era, e.g. isc:LowerDevonian)
+- **Content:** [object reference](#object-reference) to a named era, e.g. `{"@id": "isc:LowerDevonian"}`
 - **Description:** identifier for a named time ordinal era that is younger bound of time interval, e.g. \'isc:LowerDevonian\'
 
 OR:
@@ -1526,7 +1526,7 @@ A quality measurement reported to assess the resource; a value of `dqv:hasQualit
 |-|-|-|
 |`@type`|**Required**, Repeatable|the list must include \'dqv:QualityMeasurement\'|
 |`dqv:isMeasurementOf`|**Required**|string, [object reference](#object-reference), or [DefinedTerm](#defined-term)|
-|`dqv:value`|**Required**|string or number|
+|`dqv:value`|**Required**|string, number or [DefinedTerm](#defined-term)|
 
 ### @type
 
@@ -1542,8 +1542,8 @@ A quality measurement reported to assess the resource; a value of `dqv:hasQualit
 ### dqv:value
 
 - **Cardinality:** Required
-- **Content:** string or number
-- **Description:** specifies the value of the measure specified
+- **Content:** string, number or [DefinedTerm](#defined-term)
+- **Description:** specifies the value of the measure specified Use a `schema:DefinedTerm` for a result taken from a vocabulary.
 
 ## PropertyValueSpecification
 
@@ -2083,7 +2083,7 @@ Statistics for a specific Category of an instance variable within a dataset.
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include 'cdi:CategoryStatistics'|
-|`cdif:for`|**Required**|inline [cdi:Category](#cdicategory) (cdif:name, cdif:descriptiveText, cdif:definition, cdif:displayLabel) or [object reference](#object-reference)|
+|`cdif:for`|**Required**|string, schema:DefinedTerm, skos:Concept or object reference ([cdifConceptOrTermOrString](#cdifconceptortermorstring))|
 |`cdif:statistic`|**Required**, Repeatable|Array of inline Statistic value objects|
 |`@id`|Optional|string.uri|
 |`cdif:typeOfStatistic`|Optional|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept) ([cdifConceptOrTermOrString](#cdifconceptortermorstring))|
@@ -2104,8 +2104,8 @@ Statistics for a specific Category of an instance variable within a dataset.
 ### cdif:for
 
 - **Cardinality:** Required
-- **Content:** inline [cdi:Category](#cdicategory) (cdif:name, cdif:descriptiveText, cdif:definition, cdif:displayLabel) or [object reference](#object-reference)
-- **Description:** The Category this CategoryStatistics is for (inline Category node or an `@id`-reference).
+- **Content:** string, schema:DefinedTerm, skos:Concept or object reference ([cdifConceptOrTermOrString](#cdifconceptortermorstring))
+- **Description:** The category this CategoryStatistics is for: a string, a defined term, a `skos:Concept`, or an `@id` reference to one.
 
 ### cdif:statistic
 
@@ -2125,56 +2125,6 @@ Statistics for a specific Category of an instance variable within a dataset.
 - **Content:** [object reference](#object-reference) (`@id` only)
 - **Description:** The InstanceVariable whose values were used as weights: a single object reference (`@id`) to a variable declared in `schema:variableMeasured`. An inline variable is not permitted.
 
-## cdi:Category
-
-[^ Back to TOC](#table-of-contents)
-
-A minimal Category shape used as the target of a CategoryStatistics' cdif:for. CDIF simplifies the DDI-CDI InternationalString / LabelForDisplay / ObjectName valued properties to plain strings in the cdif: namespace.
-
-|property|cardinality|content|
-|-|-|-|
-|`@id`|Optional|string|
-|`@type`|Optional, Repeatable|array of string, MUST contain `cdi:Category`|
-|`cdif:name`|Optional|string or array of string|
-|`cdif:descriptiveText`|Optional|string|
-|`cdif:definition`|Optional|string|
-|`cdif:displayLabel`|Optional, Repeatable|array of string|
-
-### @id
-
-- **Cardinality:** Optional
-- **Content:** string
-- **Description:** Identifier for this Category.
-
-### @type
-
-- **Cardinality:** Optional, Repeatable
-- **Content:** array of string, MUST contain `cdi:Category`
-
-### cdif:name
-
-- **Cardinality:** Optional
-- **Content:** string or array of string
-- **Description:** Human-understandable name(s) of the category.
-
-### cdif:descriptiveText
-
-- **Cardinality:** Optional
-- **Content:** string
-- **Description:** Short natural-language account of the category.
-
-### cdif:definition
-
-- **Cardinality:** Optional
-- **Content:** string
-- **Description:** Natural-language definition of the category.
-
-### cdif:displayLabel
-
-- **Cardinality:** Optional, Repeatable
-- **Content:** array of string
-- **Description:** Human-readable display label(s).
-
 ## AttributeComponent
 
 <a id="class-definitions"></a>
@@ -2189,7 +2139,7 @@ Role given to a represented variable in the context of a data structure to quali
 |`@id`|Optional|string|
 |`cdif:qualifies`|Optional, Repeatable|array of one of: object, [object reference](#object-reference)|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
-|`cdif:isDefinedByRepresentedVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`cdif:semantic`|Optional, Repeatable|array of one of: string, [object reference](#cdifconceptorterm)|
 
 ### @type
@@ -2215,7 +2165,7 @@ Role given to a represented variable in the context of a data structure to quali
 - **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
-### cdif:isDefinedByRepresentedVariable
+### cdif:isDefinedByVariable
 
 - **Cardinality:** Optional
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2237,6 +2187,7 @@ Structure of a dimensional data set (organised collection of multidimensional da
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of strings, contains 'cdi:DimensionalDataStructure'|
 |`cdif:hasDataStructureComponent`|**Required**, Repeatable|array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdi:DimensionComponent**, **cdi:MeasureComponent**, or **cdi:AttributeComponent**|
+|`cdif:usesDimensionGroup`|Optional, Repeatable|array of [cdi:DimensionGroup](#cdidimensiongroup) or [object reference](#object-reference)|
 |`cdif:hasPrimaryKey`|Optional|a [cdif:PrimaryKey](#cdifprimarykey), or an [object reference](#object-reference) to one|
 |`cdif:hasForeignKey`|Optional, Repeatable|array of [cdif:ForeignKey](#foreignkey) or [object reference](#object-reference) to a cdif:ForeignKey|
 
@@ -2251,6 +2202,12 @@ Structure of a dimensional data set (organised collection of multidimensional da
 - **Content:** array of links to data structure components that link representedVariables to roles in the data structure. Values are one of **cdi:DimensionComponent**, **cdi:MeasureComponent**, or **cdi:AttributeComponent**
 - **Description:** a list of data structure component object that associate variable with their roles in the data structure
 
+### cdif:usesDimensionGroup
+
+- **Cardinality:** Optional, Repeatable
+- **Content:** array of [cdi:DimensionGroup](#cdidimensiongroup) or [object reference](#object-reference)
+- **Description:** groups of dimensions that this structure uses, inline or by reference.
+
 ### cdif:hasPrimaryKey
 
 - **Cardinality:** Optional
@@ -2262,6 +2219,26 @@ Structure of a dimensional data set (organised collection of multidimensional da
 - **Cardinality:** Optional, Repeatable
 - **Content:** array of [cdif:ForeignKey](#foreignkey) or [object reference](#object-reference) to a cdif:ForeignKey
 - **Description:** specifies a variable with values that identify data records in a different dataset. value: cdif:ForeignKey or object reference to a cdif:ForeignKey. 
+
+## cdi:DimensionGroup
+
+[^ Back to TOC](#table-of-contents)
+
+A named set of dimensions that can be reused across dimensional structures. Its dimension components are also components of each structure that uses it, and the structure still lists its own components in `cdif:hasDataStructureComponent`.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, Repeatable|array of strings, contains `cdi:DimensionGroup`|
+|`cdif:hasDimensionComponent`|**Required**, Repeatable|array of cdi:DimensionComponent or [object reference](#object-reference), at least one|
+|`@id`|Optional|string|
+|`schema:identifier`|Optional|identifier of the group, as for other classes|
+|`cdif:name`|Optional, Repeatable|string or array of string|
+
+### cdif:hasDimensionComponent
+
+- **Cardinality:** Required, Repeatable
+- **Content:** array of cdi:DimensionComponent or [object reference](#object-reference), at least one
+- **Description:** the dimension components in this group, inline or by reference.
 
 ## cdi:LongDataStructure
 
@@ -2344,7 +2321,7 @@ Role given to a represented variable that acts as a field in the compound identi
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of string, contains 'cdi:DimensionComponent'|
-|`cdif:isDefinedByRepresentedVariable`|**Required**|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByVariable`|**Required**|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`@id`|Optional|string|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
 |`cdif:semantic`|Optional, Repeatable|array; each item is either a string IRI or a [cdifConceptOrTerm](#cdifconceptorterm)|
@@ -2360,7 +2337,7 @@ Role given to a represented variable that acts as a field in the compound identi
 - **Content:** string
 - **Description:** Identifier for this node
 
-### cdif:isDefinedByRepresentedVariable
+### cdif:isDefinedByVariable
 
 - **Cardinality:** Required
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2506,12 +2483,13 @@ A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, sk
 |property|cardinality|content|
 |-|-|-|
 |`@id`|**Required**|string|
-|`skos:inScheme`|**Required**, Repeatable|array of object|
-|`skos:prefLabel`|**Required**|string|
+|`@type`|**Required**|contains `skos:Concept`|
+|`skos:inScheme`|**Required**, Repeatable|object reference or array of object references|
+|`skos:prefLabel`|**Required**|string, language-tagged value, or array|
 |`skos:notation`|**Required**|string|
-|`skos:definition`|Optional|string|
-|`skos:narrower`|Optional, Repeatable|array of one of: object, —|
-|`skos:broader`|Optional, Repeatable|array of object|
+|`skos:definition`|Optional|string, language-tagged value, or array|
+|`skos:narrower`|Optional, Repeatable|inline concept or array of inline concepts|
+|`skos:broader`|Optional, Repeatable|object reference or array of object references|
 
 ### @id
 
@@ -2522,13 +2500,13 @@ A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, sk
 ### skos:inScheme
 
 - **Cardinality:** Required, Repeatable
-- **Content:** array of object
+- **Content:** object reference or array of object references
 - **Description:** The concept scheme this concept belongs to. Required for CDIF codelist concepts.
 
 ### skos:prefLabel
 
 - **Cardinality:** Required
-- **Content:** string
+- **Content:** string, language-tagged value, or array
 - **Description:** Preferred lexical label for this concept. A single string, a single language-tagged value, or an array of language-tagged values. Each language should appear at most once.
 
 ### skos:notation
@@ -2540,19 +2518,19 @@ A SKOS Concept constrained for CDIF codelist use. Must have a resolvable @id, sk
 ### skos:definition
 
 - **Cardinality:** Optional
-- **Content:** string
-- **Description:** Formal definition of this concept. Optional for CDIF codelist concepts. A plain string.
+- **Content:** string, language-tagged value, or array
+- **Description:** Formal definition of this concept. Optional for CDIF codelist concepts. A string, a language-tagged value, or an array of them.
 
 ### skos:narrower
 
 - **Cardinality:** Optional, Repeatable
-- **Content:** array of one of: object, —
+- **Content:** inline concept or array of inline concepts
 - **Description:** Narrower (child) concepts. If present, each inline concept must also declare skos:broader pointing back to the parent concept. Both skos:narrower and skos:broader must be explicit in CDIF codelists.
 
 ### skos:broader
 
 - **Cardinality:** Optional, Repeatable
-- **Content:** array of object
+- **Content:** object reference or array of object references
 - **Description:** Broader (parent) concepts. Required on any concept that appears as a skos:narrower value of another concept. CDIF requires both directions to be explicit for hierarchy traversal.
 
 ## ForeignKey
@@ -2600,7 +2578,7 @@ Role given to a represented variable in the context of a long or wide data struc
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of string|
-|`cdif:isDefinedByRepresentedVariable`|**Required**|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByVariable`|**Required**|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`@id`|Optional|string|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
 |`cdif:semantic`|Optional, Repeatable|array; each item is either a string IRI or a [cdifConceptOrTerm](#cdifconceptorterm)|
@@ -2616,7 +2594,7 @@ Role given to a represented variable in the context of a long or wide data struc
 - **Content:** string
 - **Description:** Identifier for this IdentifierComponent node
 
-### cdif:isDefinedByRepresentedVariable
+### cdif:isDefinedByVariable
 
 - **Cardinality:** Required
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2646,7 +2624,7 @@ Role given to a represented variable in the context of a data structure to hold 
 |`@id`|Optional|string|
 |`cdif:name`|Optional|array of string|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
-|`cdif:isDefinedByRepresentedVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`cdif:semantic`|Optional, Repeatable|array of one of: string, [object reference](#cdifconceptorterm)|
 
 ### @type
@@ -2672,7 +2650,7 @@ Role given to a represented variable in the context of a data structure to hold 
 - **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
-### cdif:isDefinedByRepresentedVariable
+### cdif:isDefinedByVariable
 
 - **Cardinality:** Optional
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2751,7 +2729,7 @@ Role given to a represented variable in the context of a data structure to recor
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of string, contains 'cdi:VariableValueComponent'|
 |`@id`|Optional|string|
-|`cdif:isDefinedByRepresentedVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
 |`cdif:semantic`|Optional, Repeatable|array of one of: string, object reference, or #/$defs/cdifConceptOrTerm.|
 
@@ -2766,7 +2744,7 @@ Role given to a represented variable in the context of a data structure to recor
 - **Content:** string
 - **Description:** Identifier for this node
 
-### cdif:isDefinedByRepresentedVariable
+### cdif:isDefinedByVariable
 
 - **Cardinality:** Optional
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2983,7 +2961,7 @@ A checksum of a downloadable file; the value of a Data Download's `spdx:checksum
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include \'spdx:Checksum\'|
 |`spdx:algorithm`|**Required**|string|
-|`spdx:checksumValue`|**Required**|string|
+|`spdx:checksumValue`|**Required**|string of hexadecimal digits|
 
 ### @type
 
@@ -2999,8 +2977,8 @@ A checksum of a downloadable file; the value of a Data Download's `spdx:checksum
 ### spdx: checksumValue
 
 - **Cardinality:** Required
-- **Content:** string
-- **Description:** the checksum string.
+- **Content:** string of hexadecimal digits
+- **Description:** the checksum, written as hexadecimal digits (`0-9`, `a-f`, `A-F`).
 
 ## LinkRole
 
@@ -3012,7 +2990,7 @@ This is the type used for links that have an associated semantic conveyed by the
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include \'LinkRole\'|
 |`schema:linkRelationship`|**Required**|string or [DefinedTerm](#defined-term)|
-|`schema:target`|Optional|[EntryPoint](#entrypoint)|
+|`schema:target`|**Required**|[EntryPoint](#entrypoint), with `schema:url`|
 
 ### @type
 
@@ -3027,9 +3005,9 @@ This is the type used for links that have an associated semantic conveyed by the
 
 ### schema:target
 
-- **Cardinality:** Optional
-- **Content:** [EntryPoint](#entrypoint)
-- **Description:** URL for link target, along with a label and encoding format for the target resource.
+- **Cardinality:** Required
+- **Content:** [EntryPoint](#entrypoint), with `schema:url`
+- **Description:** URL for link target, along with a label and encoding format for the target resource. The target is typed `schema:EntryPoint` and must give its `schema:url`.
 
 ## EntryPoint
 
