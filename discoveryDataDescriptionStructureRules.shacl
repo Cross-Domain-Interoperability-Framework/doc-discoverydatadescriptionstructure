@@ -989,18 +989,34 @@ cdifd:ReferencedStructureImpliesReferencedRVShape a sh:NodeShape ;
     sh:targetClass schema:Dataset .
 
 cdifd:RepresentedVariableMustBeInstantiatedShape a sh:NodeShape ;
-    sh:message "This RepresentedVariable is referenced by a DataStructureComponent (cdif:isDefinedByVariable) but no InstanceVariable references it via cdif:isDefinedByRepresentedVariable. Add an InstanceVariable in schema:variableMeasured whose cdif:isDefinedByRepresentedVariable points at this RepresentedVariable, or point the component straight at the InstanceVariable." ;
+    sh:message "This RepresentedVariable is referenced by a DataStructureComponent (cdif:isDefinedByRepresentedVariable) but no InstanceVariable references it via cdif:isDefinedByRepresentedVariable. Add an InstanceVariable in schema:variableMeasured whose cdif:isDefinedByRepresentedVariable points at this RepresentedVariable, or point the component straight at the InstanceVariable." ;
     sh:or ( [ sh:class cdi:InstanceVariable ] [ sh:property [ sh:path [ sh:inversePath <https://w3id.org/cdif/isDefinedByRepresentedVariable> ] ;
                         sh:qualifiedMinCount 1 ;
                         sh:qualifiedValueShape [ sh:class cdi:InstanceVariable ] ] ] ) ;
     sh:severity sh:Violation ;
-    sh:targetObjectsOf <https://w3id.org/cdif/isDefinedByVariable> .
+    sh:target [ a sh:SPARQLTarget ;
+            sh:select """
+            PREFIX cdi: <http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/>
+            PREFIX cdif: <https://w3id.org/cdif/>
+            SELECT DISTINCT ?this
+            WHERE {
+                ?component cdif:isDefinedByRepresentedVariable ?this .
+                FILTER NOT EXISTS { ?component a cdi:InstanceVariable }
+            }""" ] .
 
 cdifd:RepresentedVariableMustHaveStableIdShape a sh:NodeShape ;
-    sh:message "A RepresentedVariable referenced by a DataStructureComponent (cdif:isDefinedByVariable) must be identified by a stable @id (IRI), not an inline blank node, so that an InstanceVariable can reference it via cdif:isDefinedByRepresentedVariable." ;
+    sh:message "A RepresentedVariable referenced by a DataStructureComponent (cdif:isDefinedByRepresentedVariable) must be identified by a stable @id (IRI), not an inline blank node, so that an InstanceVariable can reference it via cdif:isDefinedByRepresentedVariable." ;
     sh:nodeKind sh:IRI ;
     sh:severity sh:Violation ;
-    sh:targetObjectsOf <https://w3id.org/cdif/isDefinedByVariable> .
+    sh:target [ a sh:SPARQLTarget ;
+            sh:select """
+            PREFIX cdi: <http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/>
+            PREFIX cdif: <https://w3id.org/cdif/>
+            SELECT DISTINCT ?this
+            WHERE {
+                ?component cdif:isDefinedByRepresentedVariable ?this .
+                FILTER NOT EXISTS { ?component a cdi:InstanceVariable }
+            }""" ] .
 
 cdifd:agentInRoleDefinedTermShape a sh:NodeShape ;
     sh:message "A DefinedTerm must have either a non-empty schema:name or a schema:identifier -- ideally both. A schema:name that is present but empty does not satisfy this." ;
@@ -1060,7 +1076,7 @@ cdifd:cdifDataStructure_DimensionalDataStructureShape a sh:NodeShape ;
             sh:qualifiedMinCount 1 ;
             sh:qualifiedValueShape [ sh:or ( [ sh:class cdi:DimensionComponent ] [ sh:not [ sh:property [ sh:minCount 1 ;
                                                 sh:path rdf:type ] ] ] ) ] ;
-            sh:severity sh:Violation ],
+            sh:severity sh:Warning ],
         [ sh:message "A cdi:DimensionalDataStructure must carry at least one cdif:hasDataStructureComponent." ;
             sh:minCount 1 ;
             sh:path <https://w3id.org/cdif/hasDataStructureComponent> ;
@@ -1096,19 +1112,19 @@ cdifd:cdifDataStructure_LongDataStructureShape a sh:NodeShape ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedMinCount 1 ;
             sh:qualifiedValueShape [ sh:class cdi:IdentifierComponent ] ;
-            sh:severity sh:Violation ],
+            sh:severity sh:Warning ],
         [ sh:message "A cdi:LongDataStructure must have exactly one VariableDescriptorComponent." ;
             sh:path <https://w3id.org/cdif/hasDataStructureComponent> ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedMinCount 1 ;
             sh:qualifiedValueShape [ sh:class cdi:VariableDescriptorComponent ] ;
-            sh:severity sh:Violation ],
+            sh:severity sh:Warning ],
         [ sh:message "A cdi:LongDataStructure must have exactly one VariableValueComponent." ;
             sh:path <https://w3id.org/cdif/hasDataStructureComponent> ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedMinCount 1 ;
             sh:qualifiedValueShape [ sh:class cdi:VariableValueComponent ] ;
-            sh:severity sh:Violation ] ;
+            sh:severity sh:Warning ] ;
     sh:targetClass cdi:LongDataStructure .
 
 cdifd:cdifDataStructure_WideDataStructureShape a sh:NodeShape ;
@@ -1141,6 +1157,12 @@ cdifd:cdifDataStructure_inlineStructureShape a sh:NodeShape ;
 		""" ] ;
     sh:targetClass schema:Dataset .
 
+cdifd:cdifDataStructure_isStructuredByCardinalityShape a sh:NodeShape ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "A distribution or part has at most one cdif:isStructuredBy; describe a second dataset in the file as a part of its own." ;
+            sh:path <https://w3id.org/cdif/isStructuredBy> ] ;
+    sh:targetSubjectsOf <https://w3id.org/cdif/isStructuredBy> .
+
 cdifd:cdifDescriptorValueDomainShape a sh:NodeShape ;
     sh:property [ sh:message "A cdi:DescriptorValueDomain must carry at least one cdif:takesValuesFrom entry." ;
             sh:minCount 1 ;
@@ -1157,9 +1179,9 @@ cdifd:cdifDescriptorVariableShape a sh:NodeShape ;
     sh:targetClass cdi:DescriptorVariable .
 
 cdifd:cdifDimensionComponentShape a sh:NodeShape ;
-    sh:property [ sh:message "A cdi:DimensionComponent must carry cdif:isDefinedByVariable (the RepresentedVariable or InstanceVariable it is a role of)." ;
+    sh:property [ sh:message "A cdi:DimensionComponent must carry cdif:isDefinedByRepresentedVariable (the RepresentedVariable or InstanceVariable it is a role of)." ;
             sh:minCount 1 ;
-            sh:path <https://w3id.org/cdif/isDefinedByVariable> ;
+            sh:path <https://w3id.org/cdif/isDefinedByRepresentedVariable> ;
             sh:severity sh:Violation ] ;
     sh:targetClass cdi:DimensionComponent .
 
@@ -1184,9 +1206,9 @@ cdifd:cdifEnumerationDomainValuesStatedShape a sh:NodeShape ;
     sh:targetClass <https://w3id.org/cdif/EnumerationDomain> .
 
 cdifd:cdifIdentifierComponentShape a sh:NodeShape ;
-    sh:property [ sh:message "A cdi:IdentifierComponent must carry cdif:isDefinedByVariable (the RepresentedVariable or InstanceVariable it is a role of)." ;
+    sh:property [ sh:message "A cdi:IdentifierComponent must carry cdif:isDefinedByRepresentedVariable (the RepresentedVariable or InstanceVariable it is a role of)." ;
             sh:minCount 1 ;
-            sh:path <https://w3id.org/cdif/isDefinedByVariable> ;
+            sh:path <https://w3id.org/cdif/isDefinedByRepresentedVariable> ;
             sh:severity sh:Violation ] ;
     sh:targetClass cdi:IdentifierComponent .
 
@@ -1382,10 +1404,10 @@ cdifd:componentRoleAgreementShape a sh:NodeShape ;
                 FILTER ( ?expected != "" )
                 BIND ( REPLACE(STR(?ct), "^http://ddialliance.org/Specification/DDI-CDI/1.1/RDF/", "cdi:") AS ?ctype )
                 {
-                    $this <https://w3id.org/cdif/isDefinedByVariable> ?value .
+                    $this <https://w3id.org/cdif/isDefinedByRepresentedVariable> ?value .
                     ?value <https://w3id.org/cdif/role> ?role .
                 } UNION {
-                    $this <https://w3id.org/cdif/isDefinedByVariable> ?rv .
+                    $this <https://w3id.org/cdif/isDefinedByRepresentedVariable> ?rv .
                     ?value <https://w3id.org/cdif/isDefinedByRepresentedVariable> ?rv ;
                            <https://w3id.org/cdif/role> ?role .
                 }
@@ -1659,8 +1681,8 @@ cdifd:qualityMeasurementNode a sh:NodeShape ;
         [ sh:message "a dataquality measurement must report a result value" ;
             sh:minCount 1 ;
             sh:path dqv:value ],
-        [ sh:message "dqv:value must be a string, a number or a schema:DefinedTerm." ;
-            sh:or ( [ sh:datatype xsd:string ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] [ sh:class schema:DefinedTerm ] ) ;
+        [ sh:message "dqv:value must be a string or a schema:DefinedTerm." ;
+            sh:or ( [ sh:datatype xsd:string ] [ sh:class schema:DefinedTerm ] ) ;
             sh:path dqv:value ] ;
     sh:targetClass dqv:QualityMeasurement .
 

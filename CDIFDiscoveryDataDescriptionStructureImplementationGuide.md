@@ -2139,7 +2139,7 @@ Role given to a represented variable in the context of a data structure to quali
 |`@id`|Optional|string|
 |`cdif:qualifies`|Optional, Repeatable|array of one of: object, [object reference](#object-reference)|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
-|`cdif:isDefinedByVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByRepresentedVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`cdif:semantic`|Optional, Repeatable|array of one of: string, [object reference](#cdifconceptorterm)|
 
 ### @type
@@ -2165,7 +2165,7 @@ Role given to a represented variable in the context of a data structure to quali
 - **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
-### cdif:isDefinedByVariable
+### cdif:isDefinedByRepresentedVariable
 
 - **Cardinality:** Optional
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2321,7 +2321,7 @@ Role given to a represented variable that acts as a field in the compound identi
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of string, contains 'cdi:DimensionComponent'|
-|`cdif:isDefinedByVariable`|**Required**|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByRepresentedVariable`|**Required**|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`@id`|Optional|string|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
 |`cdif:semantic`|Optional, Repeatable|array; each item is either a string IRI or a [cdifConceptOrTerm](#cdifconceptorterm)|
@@ -2337,7 +2337,7 @@ Role given to a represented variable that acts as a field in the compound identi
 - **Content:** string
 - **Description:** Identifier for this node
 
-### cdif:isDefinedByVariable
+### cdif:isDefinedByRepresentedVariable
 
 - **Cardinality:** Required
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2578,7 +2578,7 @@ Role given to a represented variable in the context of a long or wide data struc
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of string|
-|`cdif:isDefinedByVariable`|**Required**|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByRepresentedVariable`|**Required**|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`@id`|Optional|string|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
 |`cdif:semantic`|Optional, Repeatable|array; each item is either a string IRI or a [cdifConceptOrTerm](#cdifconceptorterm)|
@@ -2594,7 +2594,7 @@ Role given to a represented variable in the context of a long or wide data struc
 - **Content:** string
 - **Description:** Identifier for this IdentifierComponent node
 
-### cdif:isDefinedByVariable
+### cdif:isDefinedByRepresentedVariable
 
 - **Cardinality:** Required
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2624,7 +2624,7 @@ Role given to a represented variable in the context of a data structure to hold 
 |`@id`|Optional|string|
 |`cdif:name`|Optional|array of string|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
-|`cdif:isDefinedByVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByRepresentedVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`cdif:semantic`|Optional, Repeatable|array of one of: string, [object reference](#cdifconceptorterm)|
 
 ### @type
@@ -2650,7 +2650,7 @@ Role given to a represented variable in the context of a data structure to hold 
 - **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
-### cdif:isDefinedByVariable
+### cdif:isDefinedByRepresentedVariable
 
 - **Cardinality:** Optional
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
@@ -2729,7 +2729,7 @@ Role given to a represented variable in the context of a data structure to recor
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of string, contains 'cdi:VariableValueComponent'|
 |`@id`|Optional|string|
-|`cdif:isDefinedByVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
+|`cdif:isDefinedByRepresentedVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
 |`cdif:semantic`|Optional, Repeatable|array of one of: string, object reference, or #/$defs/cdifConceptOrTerm.|
 
@@ -2744,7 +2744,7 @@ Role given to a represented variable in the context of a data structure to recor
 - **Content:** string
 - **Description:** Identifier for this node
 
-### cdif:isDefinedByVariable
+### cdif:isDefinedByRepresentedVariable
 
 - **Cardinality:** Optional
 - **Content:** an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either
