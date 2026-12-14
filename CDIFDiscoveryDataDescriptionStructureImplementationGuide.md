@@ -665,7 +665,7 @@ This profile applies to description of resources that can be described using the
 
 - **Cardinality:** Optional, Repeatable
 - **Content:** [cdi:Statistics](#cdistatistics), [cdi:CategoryStatistics](#cdicategorystatistics), or [cdi:StatisticsCollection](#cdistatisticscollection); inline or `@id`-reference
-- **Description:** Summary statistics describing the dataset's values. Each entry is a `cdi:Statistics` bundle (one or more Statistic value objects, optionally weighted by an InstanceVariable, optionally broken down by Category), a `cdi:CategoryStatistics` (per-category statistics), or a `cdi:StatisticsCollection` (groups multiple Statistics nodes and records which InstanceVariables they index). Either inline a node here, or use an `@id`-reference to one declared elsewhere in the document.
+- **Description:** Summary statistics describing the dataset's values. Each entry is a `cdi:Statistics` bundle (one or more Statistic value objects, optionally weighted by an InstanceVariable), a `cdi:CategoryStatistics` (per-category statistics), or a `cdi:StatisticsCollection` (groups multiple Statistics nodes and records which InstanceVariables they index). Either inline a node here, or use an `@id`-reference to one declared elsewhere in the document.
 
 ## Data Download
 
@@ -1976,12 +1976,12 @@ The CDIF profile of DDI-CDI PrimaryKey: an ordered set of `cdi:InstanceVariable`
 
 [^ Back to TOC](#table-of-contents)
 
-Groups one or more `cdi:Statistics` nodes. A typical use is a dataset-level collection holding row-count / mean / stddev Statistics for each measured variable. Referenced from a CdifInstanceVariable via `cdif:isDescribedByStatisticsCollection`, or from the root Dataset via `cdif:statistics`.
+Groups one or more `cdi:Statistics` or `cdi:CategoryStatistics` nodes. A typical use is a dataset-level collection holding row-count / mean / stddev Statistics for each measured variable. Referenced from a CdifInstanceVariable via `cdif:isDescribedByStatisticsCollection`, or from the root Dataset via `cdif:statistics`.
 
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include 'cdi:StatisticsCollection'|
-|`cdif:hasStatistics`|**Required**, Repeatable|[cdi:Statistics](#cdistatistics) or [object reference](#object-reference)|
+|`cdif:hasStatistics`|**Required**, Repeatable|[cdi:Statistics](#cdistatistics), [cdi:CategoryStatistics](#cdicategorystatistics) or [object reference](#object-reference)|
 |`@id`|Optional|string.uri|
 |`cdif:hasWeight`|Optional|[object reference](#object-reference) (`@id` only)|
 |`cdif:indexedBy`|Optional, Repeatable|[object reference](#object-reference) (`@id` only)|
@@ -2001,8 +2001,8 @@ Groups one or more `cdi:Statistics` nodes. A typical use is a dataset-level coll
 ### cdif:hasStatistics
 
 - **Cardinality:** Required, Repeatable
-- **Content:** [cdi:Statistics](#cdistatistics) or [object reference](#object-reference)
-- **Description:** Array (at least one item) of `cdi:Statistics` bundles carried by this collection, each inline or an object reference (`@id`). `cdif:` namespaced and target-suffixed because the DDI-CDI `cdi:has` association is polymorphic.
+- **Content:** [cdi:Statistics](#cdistatistics), [cdi:CategoryStatistics](#cdicategorystatistics) or [object reference](#object-reference)
+- **Description:** Array (at least one item) of `cdi:Statistics` bundles and `cdi:CategoryStatistics` nodes carried by this collection, each inline or an object reference (`@id`). `cdif:` namespaced and target-suffixed because the DDI-CDI `cdi:has` association is polymorphic.
 
 ### cdif:hasWeight
 
@@ -2020,7 +2020,7 @@ Groups one or more `cdi:Statistics` nodes. A typical use is a dataset-level coll
 
 [^ Back to TOC](#table-of-contents)
 
-A  named bundle of one or more Statistic value objects for an instance variable, optionally weighted, optionally broken down by Category.
+A  named bundle of one or more Statistic value objects for an instance variable, optionally weighted. A per-category result is a [cdi:CategoryStatistics](#cdicategorystatistics), which sits beside the Statistics in the same [cdi:StatisticsCollection](#cdistatisticscollection).
 
 |property|cardinality|content|
 |-|-|-|
@@ -2030,7 +2030,6 @@ A  named bundle of one or more Statistic value objects for an instance variable,
 |`cdif:typeOfStatistic`|Optional|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept) ([cdifConceptOrTermOrString](#cdifconceptortermorstring))|
 |`cdif:hasWeight`|Optional|[object reference](#object-reference) (`@id` only)|
 |`cdif:appliesTo`|Optional, Repeatable|[object reference](#object-reference) (`@id` only)|
-|`cdif:hasCategoryStatistics`|Optional, Repeatable|inline [cdi:CategoryStatistics](#cdicategorystatistics)|
 
 ### @id
 
@@ -2068,17 +2067,11 @@ A  named bundle of one or more Statistic value objects for an instance variable,
 - **Content:** [object reference](#object-reference) (`@id` only)
 - **Description:** CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this Statistics bundle summarises -- the per-bundle "what these numbers describe" link. Value is an array (at least one item) of object references (`@id`) to InstanceVariables declared in `schema:variableMeasured`; inline variables are not permitted.
 
-### cdif:hasCategoryStatistics
-
-- **Cardinality:** Optional, Repeatable
-- **Content:** inline [cdi:CategoryStatistics](#cdicategorystatistics)
-- **Description:** CategoryStatistics entries breaking this Statistics bundle down by Category. Each CategoryStatistics carries its own inline Statistic value objects in `cdif:statistic`; a Statistic value object has no identity, so it cannot be given as an object reference. `cdif:` namespaced and target-suffixed because the DDI-CDI `cdi:has` association is polymorphic.
-
 ## cdi:CategoryStatistics
 
 [^ Back to TOC](#table-of-contents)
 
-Statistics for a specific Category of an instance variable within a dataset.
+Statistics for a specific Category of an instance variable within a dataset. A specialization of [cdi:Statistics](#cdistatistics): it has every Statistics property and adds `cdif:for`. It is a member of a [cdi:StatisticsCollection](#cdistatisticscollection), beside the Statistics bundles.
 
 |property|cardinality|content|
 |-|-|-|
@@ -2088,6 +2081,7 @@ Statistics for a specific Category of an instance variable within a dataset.
 |`@id`|Optional|string.uri|
 |`cdif:typeOfStatistic`|Optional|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept) ([cdifConceptOrTermOrString](#cdifconceptortermorstring))|
 |`cdif:hasWeight`|Optional|[object reference](#object-reference) (`@id` only)|
+|`cdif:appliesTo`|Optional, Repeatable|[object reference](#object-reference) (`@id` only)|
 
 ### @id
 
@@ -2124,6 +2118,12 @@ Statistics for a specific Category of an instance variable within a dataset.
 - **Cardinality:** Optional
 - **Content:** [object reference](#object-reference) (`@id` only)
 - **Description:** The InstanceVariable whose values were used as weights: a single object reference (`@id`) to a variable declared in `schema:variableMeasured`. An inline variable is not permitted.
+
+### cdif:appliesTo
+
+- **Cardinality:** Optional, Repeatable
+- **Content:** [object reference](#object-reference) (`@id` only)
+- **Description:** CDIF addition (not in canonical DDI-CDI): the InstanceVariable(s) this CategoryStatistics summarises -- the "what these numbers describe" link. Value is an array (at least one item) of object references (`@id`) to InstanceVariables declared in `schema:variableMeasured`; inline variables are not permitted.
 
 ## AttributeComponent
 
