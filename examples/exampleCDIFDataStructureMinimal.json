@@ -69,9 +69,7 @@
                 "cdi:RepresentedVariable"
               ],
               "@id": "ex:struct/vitalsWide/rv/patientId",
-              "cdif:name": [
-                "patient_id"
-              ],
+              "schema:name": "patient_id",
               "cdif:definition": "Pseudonymous patient identifier.",
               "cdif:hasIntendedDataType": "xsd:string"
             }
@@ -86,9 +84,7 @@
                 "cdi:RepresentedVariable"
               ],
               "@id": "ex:struct/vitalsWide/rv/systolicBP",
-              "cdif:name": [
-                "systolic_blood_pressure"
-              ],
+              "schema:name": "systolic_blood_pressure",
               "cdif:simpleUnitOfMeasure": "mmHg",
               "cdif:hasIntendedDataType": "xsd:decimal"
             }

@@ -778,7 +778,7 @@ Provides information to request data through a web accessible service endpoint. 
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include \'WebAPI\'|
-|`schema:serviceType`|**Required**|string or [DefinedTerm](#defined-term)|
+|`schema:serviceType`|**Required**, Repeatable|array of: string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept)|
 |`schema:termsOfService`|**Required**, Repeatable|array of string, [object reference](#object-reference) or [LabeledLink](#labeled-link), at least one|
 |`schema:potentialAction`|**Required**, Repeatable|[Action](#action)|
 |`schema:documentation`|Optional|string or [LabeledLink](#labeled-link)|
@@ -882,7 +882,7 @@ Object representing a person.
 |`schema:identifier`|Required if no name|string.uri or [PropertyValue-(identifier)](#propertyvalue-identifier)|
 |`@id`|Optional|string.uri|
 |`schema:description`|Optional|string|
-|`schema:alternateName`|Optional|string|
+|`schema:alternateName`|Optional, Repeatable|array of string|
 |`schema:affiliation`|Optional|[Organization](#organization)|
 |`schema:contactPoint`|Optional|[ContactPoint](#contactpoint)|
 |`schema:sameAs`|Optional, Repeatable|string, [object reference](#object-reference)|
@@ -954,7 +954,7 @@ An organisation acting as an agent: a creator, contributor, publisher, provider,
 |`schema:identifier`|Required if no name|string.uri or [PropertyValue-(identifier)](#propertyvalue-identifier)|
 |`@id`|Optional|string.uri|
 |`schema:additionalType`|Optional, Repeatable|string, [object reference](#object-reference), [DefinedTerm](#defined-term) or skos:Concept (an inline concept needs an `@id`); URI-shaped values must be `{"@id": "..."}` (see [URI-shape values](#uri-shape-values-in-propertyid-and-additionaltype))|
-|`schema:alternateName`|Optional|string|
+|`schema:alternateName`|Optional, Repeatable|array of string|
 |`schema:description`|Optional|string|
 |`schema:sameAs`|Optional, Repeatable|string, [object reference](#object-reference)|
 
@@ -1179,11 +1179,11 @@ The schema.org base shape of a `variableMeasured` item. In this profile each ite
 |`@id`|**Required**|string.uri|
 |`schema:name`|**Required**|string|
 |`schema:description`|Optional|string|
-|`schema:alternateName`|Optional, Repeatable|string|
+|`schema:alternateName`|Optional, Repeatable|array of string|
 |`schema:measurementTechnique`|Optional|string, [object reference](#object-reference), or [DefinedTerm](#defined-term)|
 |`schema:propertyID`|Optional, Repeatable|string, [object reference](#object-reference), or [DefinedTerm](#defined-term)|
 |`schema:unitText`|Optional|string|
-|`schema:unitCode`|Optional|string, [object reference](#object-reference), or [DefinedTerm](#defined-term)|
+|`schema:unitCode`|Optional|string or [DefinedTerm](#defined-term)|
 |`schema:minValue`|Optional|number|
 |`schema:maxValue`|Optional|number|
 |`schema:url`|Optional|string or [LabeledLink](#labeled-link)|
@@ -1272,7 +1272,7 @@ A named or geolocated place; the value of `spatialCoverage`. At least one of nam
 |`geosparql:hasGeometry`|Required if no name, identifier, or geo|[sf:SimpleFeature](#sfsimplefeature)|
 |`@type`|Optional, Repeatable|string:uri; the list must include \"schema:Place\"|
 |`schema:additionalType`|Optional, Repeatable|string or [DefinedTerm](#defined-term)|
-|`schema:alternateName`|Optional, Repeatable|string, [DefinedTerm](#defined-term)|
+|`schema:alternateName`|Optional, Repeatable|array of string|
 
 ### @type
 
@@ -1525,8 +1525,8 @@ A quality measurement reported to assess the resource; a value of `dqv:hasQualit
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|the list must include \'dqv:QualityMeasurement\'|
-|`dqv:isMeasurementOf`|**Required**|string, [object reference](#object-reference), or [DefinedTerm](#defined-term)|
-|`dqv:value`|**Required**|string, number or [DefinedTerm](#defined-term)|
+|`dqv:isMeasurementOf`|**Required**, Repeatable|array of: string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept)|
+|`dqv:value`|**Required**|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept)|
 
 ### @type
 
@@ -1614,7 +1614,7 @@ The legacy anchor `#sec-cdifvariablemeasured` is retained on this section for ba
 |`cdif:platformType`|Optional|[DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or string ([cdifConceptOrTermOrString](#cdifconceptortermorstring))|
 |`cdif:source`|Optional|[object reference](#object-reference) or string|
 |`cdif:hasIntendedDataType`|Optional|[xsdDataType](#xsddatatype), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept)|
-|`cdif:describedUnitOfMeasure`|Optional|[DefinedTerm](#defined-term), [skos:Concept](#skosconcept), or [object reference](#object-reference) ([cdifConceptOrTerm](#cdifconceptorterm); no plain string)|
+|`cdif:describedUnitOfMeasure`|Optional|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept)|
 |`cdif:takesSentinelValuesFrom`|Optional, Repeatable|[cdif:SentinelValueDomain](#cdifsentinelvaluedomain) inline, or [object reference](#object-reference) (`@id` only)|
 |`cdif:takesSubstantiveValuesFrom`|Optional|[cdif:SubstantiveValueDomain](#cdifsubstantivevaluedomain) inline, or [object reference](#object-reference) (`@id` only)|
 |`cdif:qualifies`|Optional|[object reference](#object-reference)|
@@ -1820,7 +1820,7 @@ The set of valid, meaningful values an InstanceVariable can take — distinct fr
 |`cdif:takesValuesFrom`|Choice-at least one of cdif:takesValuesFrom, cdif:recommendedDataType is required|[cdif:EnumerationDomain](#cdifenumerationdomain) inline, or [object reference](#object-reference)|
 |`cdif:recommendedDataType`|Choice-at least one of cdif:recommendedDataType, cdif:takesValuesFrom is required; Repeatable|[xsdDataType](#xsddatatype)|
 |`@id`|Optional|string.uri|
-|`cdif:displayLabel`|Optional, Repeatable|array of string|
+|`cdif:displayLabel`|Optional, Repeatable|array of: string or language-tagged value (`@value` with `@language`)|
 
 ### @type
 
@@ -1863,7 +1863,7 @@ The set of sentinel (missing / not-applicable / refusal / etc.) codes for an Ins
 |`cdif:takesValuesFrom`|Choice-at least one of cdif:takesValuesFrom, cdif:recommendedDataType is required|[cdif:EnumerationDomain](#cdifenumerationdomain) inline, or [object reference](#object-reference)|
 |`cdif:recommendedDataType`|Choice-at least one of cdif:recommendedDataType, cdif:takesValuesFrom is required; Repeatable|[xsdDataType](#xsddatatype)|
 |`@id`|Optional|string.uri|
-|`cdif:displayLabel`|Optional, Repeatable|array of string|
+|`cdif:displayLabel`|Optional, Repeatable|array of: string or language-tagged value (`@value` with `@language`)|
 
 ### @type
 
@@ -2232,7 +2232,7 @@ A named set of dimensions that can be reused across dimensional structures. Its 
 |`cdif:hasDimensionComponent`|**Required**, Repeatable|array of cdi:DimensionComponent or [object reference](#object-reference), at least one|
 |`@id`|Optional|string|
 |`schema:identifier`|Optional|identifier of the group, as for other classes|
-|`cdif:name`|Optional, Repeatable|string or array of string|
+|`schema:name`|Optional|string|
 
 ### cdif:hasDimensionComponent
 
@@ -2365,7 +2365,7 @@ Conceptual variable with a substantive value domain specified.
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of string|
 |`@id`|Optional|string|
-|`cdif:describedUnitOfMeasure`|Optional|one of: string, [object reference](#cdifconceptorterm)|
+|`cdif:describedUnitOfMeasure`|Optional|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept)|
 |`cdif:hasIntendedDataType`|Optional|one of: string, [object reference](#cdifconceptorterm)|
 |`cdif:takesSentinelValuesFrom`|Optional, Repeatable|array of inline [cdif:SentinelValueDomain](#cdifsentinelvaluedomain) or [object reference](#object-reference)s|
 |`cdif:takesSubstantiveValuesFrom`|Optional|inline [cdif:SubstantiveValueDomain](#cdifsubstantivevaluedomain) or [object reference](#object-reference)|
@@ -2374,9 +2374,9 @@ Conceptual variable with a substantive value domain specified.
 |`cdif:measures`|Optional|inline `cdi:UnitType` or [object reference](#object-reference) to one|
 |`cdif:unitOfMeasureKind`|Optional|one of: string, [object reference](#cdifconceptorterm)|
 |`cdif:definition`|Optional|string|
-|`cdif:displayLabel`|Optional, Repeatable|array of string|
+|`cdif:displayLabel`|Optional, Repeatable|array of: string or language-tagged value (`@value` with `@language`)|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
-|`cdif:name`|Optional|array of string|
+|`schema:name`|Optional|string|
 |`cdif:usesConcept`|Optional, Repeatable|array of one of: object, [object reference](#object-reference)|
 |`@id`|Optional|string that identifies an object in the local document, or might be an external identifier.|
 
@@ -2457,7 +2457,7 @@ Conceptual variable with a substantive value domain specified.
 - **Content:** inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))
 - **Description:** Identifier for objects requiring short- or long-lasting referencing and management.
 
-### cdif:name
+### schema:name
 
 - **Cardinality:** Optional
 - **Content:** array of string
@@ -2622,7 +2622,7 @@ Role given to a represented variable in the context of a data structure to hold 
 |-|-|-|
 |`@type`|**Required**, Repeatable|array of string|
 |`@id`|Optional|string|
-|`cdif:name`|Optional|array of string|
+|`schema:name`|Optional|string|
 |`schema:identifier`|Optional|inline `schema:PropertyValue` (see [Identifier](#propertyvalue-identifier))|
 |`cdif:isDefinedByRepresentedVariable`|Optional|an inline cdi:RepresentedVariable, an inline cdi:InstanceVariable, or an object reference (@id) to either|
 |`cdif:semantic`|Optional, Repeatable|array of one of: string, [object reference](#cdifconceptorterm)|
@@ -2638,7 +2638,7 @@ Role given to a represented variable in the context of a data structure to hold 
 - **Content:** string
 - **Description:** Identifier for this MeasureComponent node
 
-### cdif:name
+### schema:name
 
 - **Cardinality:** Optional
 - **Content:** array of string
@@ -2960,7 +2960,7 @@ A checksum of a downloadable file; the value of a Data Download's `spdx:checksum
 |property|cardinality|content|
 |-|-|-|
 |`@type`|**Required**, Repeatable|string.uri; the list must include \'spdx:Checksum\'|
-|`spdx:algorithm`|**Required**|string|
+|`spdx:algorithm`|**Required**|string, [object reference](#object-reference), [DefinedTerm](#defined-term), or [skos:Concept](#skosconcept)|
 |`spdx:checksumValue`|**Required**|string of hexadecimal digits|
 
 ### @type
@@ -3022,7 +3022,7 @@ Use to document the URL that is the target for invoking an action, or that is th
 |`schema:httpMethod`|Optional, Repeatable|string, one of GET, PUT, POST, PATCH, DELETE, COPY, HEAD, OPTIONS, PROPFIND|
 |`schema:contentType`|Optional, Repeatable|string, MIME Type|
 |`schema:description`|Optional|string|
-|`schema:encodingFormat`|Optional|string**,** MIME TYPE**|
+|`schema:encodingFormat`|Optional, Repeatable|array of string (MIME type)|
 |`schema:name`|Optional|string|
 |`schema:url`|Optional (recommended)|string.url|
 
